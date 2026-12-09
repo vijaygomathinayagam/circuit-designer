@@ -1,0 +1,52 @@
+.grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    background-color: #d2b48c;
+}
+
+.hole {
+    width: 20px;
+    height: 20px;
+
+    display: flex;
+    align-items: center;      /* vertical */
+    justify-content: center;  /* horizontal */
+
+    box-sizing: border-box;
+
+    padding: 0;
+    margin: 0;
+
+    border: 1px solid transparent;
+
+    font-size: 10px;
+    line-height: 1;
+    background-color: rgb(0, 0, 0, 0.1);
+    color: white;
+    font-weight: bold;
+    border-radius: 50%;
+}
+
+.selected {
+    background: orange;
+    border: 3px solid red;
+}
+
+.context-menu {
+    position: fixed;
+    background: white;
+    border: 1px solid #aaa;
+    min-width: 180px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.3);
+    z-index: 9999;
+}
+
+.menu-item {
+    padding: 10px;
+    cursor: pointer;
+}
+
+.menu-item:hover {
+    background: #eee;
+}

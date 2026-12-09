@@ -1,0 +1,37 @@
+.component {
+    border: 2px solid black;
+    border-radius: 25%;
+    height: 40px;
+    display: flex;
+    justify-content: center; /* horizontal */
+    align-items: center;     /* vertical */
+}
+
+.node {
+    height: 15px;
+    width: 15px;
+    background-color: black;
+    border-radius: 50%;
+    margin: 0 20px;
+}
+
+.container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    margin-top: 20px;
+    position: relative;
+}
+
+.container > .component {
+    flex: 1;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/Grid-layout.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+    <div
+            x-data="board"
+            x-init="createBoard()"
+            @resize.window="createBoard()"
+            @contextmenu="openMenu($event)"
+            @click.window="showMenu = false"
+    >
+        <div id="board" class="grid">
+            <template x-for="hole in holes" :key="hole">
+                <button
+                        class="hole"
+                        :class="{ selected: selected.includes(hole) }"
+                        @click="toggleSelection(hole)"
+                >
+                    o
+                </button>
+            </template>
+        </div>
+        <div x-show="showMenu" class="context-menu"
+             :style="`
+                left:${menuX}px;
+                top:${menuY}px;
+            `"
+             @click.stop
+        >
+            <div class="menu-item" @click="connect()">
+                Connect
+            </div>
+
+            <div class="menu-item" @click="clearSelection()">
+                Clear Selection
+            </div>
+        </div>
+        <div>
+    </div>
+</body>
+</html>
