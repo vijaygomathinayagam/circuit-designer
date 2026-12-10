@@ -1,4 +1,4 @@
-.table-container {
+.table-container, .input-container {
     display: grid;
     grid-template-columns: repeat(2, 50%);
     grid-template-rows: repeat(2, auto);
@@ -15,4 +15,8 @@
     text-align: left;
     box-sizing: border-box;
     min-width: 0;
+}
+
+.input-container {
+    grid-template-columns: 1fr 2fr .5fr;
 }

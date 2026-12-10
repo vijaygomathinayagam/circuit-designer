@@ -8,15 +8,18 @@ const MAX_CURRENT = .02;
 
 export function addLED() {
     const containerDom = this;
-    showInputDialog('Add LED', 3.3, function(forwardBias) {
-        forwardBias = Number(forwardBias);
+    showInputDialog('Add LED', {
+        'forward bias': 3.3,
+        'max current': MAX_CURRENT
+        }, function(o) {
+        const forwardBias = Number(o['forward bias']);
         const elementId = `led-${counter++}`;
         const $ledDom = $('<div>', {
             id: elementId,
             class: `component led`
         });
         $ledDom.css('--led-flex-basis', `${forwardBias * 100}px`);
-        const l = new LED(elementId, forwardBias);
+        const l = new LED(elementId, forwardBias, o['max current']);
         getIdDataMap().set(elementId, l);
         $(containerDom).append($ledDom);
         generateMenu(getMenuItems(), `#${elementId}`, true);
@@ -24,15 +27,19 @@ export function addLED() {
 }
 
 class LED {
-    constructor(elementId, forwardBias) {
+    constructor(elementId, forwardBias, maxCurrent) {
         this.elementId = elementId;
-        this.forwardBias = forwardBias;
-        this.maxCurrent = MAX_CURRENT;
+        this.forwardBias = Number(forwardBias);
+        this.maxCurrent = Number(maxCurrent);
         this.intervalId = setInterval(() => { this.checkOperation() }, 100);
     }
 
     setForwardBias(newForwardBias) {
-        this.forwardBias = newForwardBias;
+        this.forwardBias = Number(newForwardBias);
+    }
+
+    setMaxCurrent(newMaxCurrent) {
+        this.maxCurrent = Number(newMaxCurrent);
     }
 
     getResistance() {
@@ -81,15 +88,17 @@ class LED {
     }
 }
 
-function editForwardBias() {
+function editVariables() {
     const elementId = $(this).attr("id");
     const currentForwardBias = getIdDataMap().get(elementId).forwardBias;
+    const currentMaxCurrent = getIdDataMap().get(elementId).maxCurrent;
 
     showInputDialog(
-        "Enter forward bias",
-        currentForwardBias,
-        function (newForwardBias) {
-            getIdDataMap().get(elementId).setForwardBias(newForwardBias);
+        "Edit variables",
+        { 'new forward bias': currentForwardBias, 'new max current': currentMaxCurrent },
+        function (o) {
+            getIdDataMap().get(elementId).setForwardBias(o['new forward bias']);
+            getIdDataMap().get(elementId).setMaxCurrent(o['new max current']);
         }
     );
 }
@@ -100,7 +109,7 @@ function showLEDData() {
 
 function getMenuItems() {
     return {
-        'item0': { name: "edit forward bias", callback: editForwardBias },
+        'item0': { name: "edit variables", callback: editVariables },
         'item1': { name: 'show 4 variables', callback: showLEDData },
         'item2': { name: 'remove', callback: removeComponent }
     };
