@@ -2,5 +2,4 @@ battery hot
 current choosing low resistance path
 if one series connection, another should not be allowed, add split component
 voltage scale
-collect multiple input while creating component
 component name display
