@@ -1,9 +1,10 @@
 import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
+import { removeComponent } from './component.js';
 
 let counter = 1;
-const MAX_CURRENT = .015;
+const MAX_CURRENT = .02;
 
 export function addLED() {
     const containerDom = this;
@@ -27,7 +28,7 @@ class LED {
         this.elementId = elementId;
         this.forwardBias = forwardBias;
         this.maxCurrent = MAX_CURRENT;
-        setInterval(() => { this.checkOperation() }, 1000);
+        this.intervalId = setInterval(() => { this.checkOperation() }, 100);
     }
 
     setForwardBias(newForwardBias) {
@@ -54,12 +55,29 @@ class LED {
         };
     }
 
-    checkOperation() {
+    checkBrightness() {
+        if (this.getFourVariables().current > this.maxCurrent) {
+            $(`#${this.elementId}`).css('--led-brightness', 1);
+        } else {
+            $(`#${this.elementId}`).css('--led-brightness', this.getFourVariables().current / this.maxCurrent);
+        }
+    }
+
+    checkCurrent() {
         if (this.getFourVariables().current > this.maxCurrent) {
             $(`#${this.elementId}`).addClass('hot');
         } else {
             $(`#${this.elementId}`).removeClass('hot');
         }
+    }
+
+    checkOperation() {
+        this.checkCurrent();
+        this.checkBrightness();
+    }
+
+    destroy() {
+        clearInterval(this.intervalId);
     }
 }
 
@@ -83,6 +101,7 @@ function showLEDData() {
 function getMenuItems() {
     return {
         'item0': { name: "edit forward bias", callback: editForwardBias },
-        'item1': { name: 'show 4 variables', callback: showLEDData }
+        'item1': { name: 'show 4 variables', callback: showLEDData },
+        'item2': { name: 'remove', callback: removeComponent }
     };
 }

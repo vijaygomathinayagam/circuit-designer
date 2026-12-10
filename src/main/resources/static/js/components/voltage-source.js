@@ -34,7 +34,7 @@ function editVoltage(element) {
         "Enter Voltage",
         currentVoltage,
         function (newVoltage) {
-            setBatteryCSS($(domElement), voltage);
+            setBatteryCSS($(domElement), newVoltage);
         }
     );
 }

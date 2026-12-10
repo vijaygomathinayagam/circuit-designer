@@ -1,6 +1,7 @@
 import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
+import { removeComponent } from './component.js';
 
 let counter = 1;
 
@@ -28,7 +29,7 @@ class Resistor {
         this.resistance = Number(resistance);
         this.tolerance = Number(tolerance);
         this.elementId = elementId;
-        setInterval(() => { this.checkOperation() }, 1000);
+        this.intervalId = setInterval(() => { this.checkOperation() }, 1000);
     }
 
     setResistance(newResistance) {
@@ -59,6 +60,10 @@ class Resistor {
             $(`#${this.elementId}`).removeClass('hot');
         }
     }
+
+    destroy() {
+        clearInterval(this.intervalId);
+    }
 }
 
 function editResistance() {
@@ -81,6 +86,7 @@ function showResistorData() {
 function getMenuItems() {
     return {
         'item0': { name: "edit resistance", callback: editResistance },
-        'item1': { name: 'show 4 variables', callback: showResistorData }
+        'item1': { name: 'show 4 variables', callback: showResistorData },
+        'item2': { name: 'remove', callback: removeComponent }
     };
 }

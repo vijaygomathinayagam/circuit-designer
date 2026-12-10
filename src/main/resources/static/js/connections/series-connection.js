@@ -3,6 +3,7 @@ import { generateMenu } from '../utils/context-menu.js';
 import { addResistor } from '../components/resistor.js';
 import { addLED } from '../components/led.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
+import { removeComponentContainer } from '../components/component.js';
 
 let counter = 1;
 
@@ -10,7 +11,7 @@ export function addSeriesConnectionContainer() {
     const elementId = `series-connection-${counter++}`;
     const $seriesConnectionContainer = $('<div>', {
         id: elementId,
-        class: `series-connection-container`
+        class: `series-connection-container component-container`
     });
     const s = new SeriesConnection(elementId, this);
     getIdDataMap().set(elementId, s);
@@ -46,6 +47,10 @@ class SeriesConnection {
             power: (this.getVoltage() * this.getVoltage()) / this.getResistance()
         };
     }
+
+    destroy() {
+
+    }
 }
 
 function showSeriesConnectionData() {
@@ -58,6 +63,7 @@ function getMenuItems() {
             'resistor': { name: 'resistor', callback: addResistor },
             'led': { name: 'led', callback: addLED },
         } },
-        'item1': { name: 'show 4 variables', callback: showSeriesConnectionData }
+        'item1': { name: 'show 4 variables', callback: showSeriesConnectionData },
+        'item2': { name: 'remove', callback: removeComponentContainer }
     };
 }

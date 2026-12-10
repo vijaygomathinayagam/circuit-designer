@@ -73,13 +73,14 @@
 .led {
     position: relative;
     --led-flex-basis: 100px;
+    --led-brightness: 1;
     background-image: url('/images/led.svg');
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
     flex-grow: 0;
     flex-basis: var(--led-flex-basis);
-    background-color: yellow;
+    background-color: rgb(255, 255, 0, var(--led-brightness)) !important;
 }
 
 .series-connection-container {

@@ -12,10 +12,10 @@ export function showFourVariables(elementId) {
 
     const $dataTable = $('<div>', { class: 'table-container' });
     [
-       'Resistance', data.resistance + ' ohms',
-       'Voltage', data.voltage + ' volts',
-       'Current', data.current + ' ampere',
-       'Power', data.power + ' watt'
+       'Resistance', Number(data.resistance.toFixed(4)) + ' ohms',
+       'Voltage', Number(data.voltage.toFixed(4)) + ' volts',
+       'Current', Number(data.current.toFixed(4)) + ' ampere',
+       'Power', Number(data.power.toFixed(4)) + ' watt'
     ].forEach((content) => {
        $dataTable.append($('<div>').text(content));
     });

@@ -2,7 +2,7 @@ package com.example.circuit_designer;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import com.example.circuit_designer.util.FolderCopyUtil;
+import com.example.circuit_designer.util.DirectorySync;
 import java.nio.file.Paths;
 
 @SpringBootApplication
@@ -13,9 +13,10 @@ public class CircuitDesignerApplication {
         public void run() {
             for(;;) {
                 try {
-                    FolderCopyUtil.copyFolder(
+                    DirectorySync.syncSourceAndTarget(
                             Paths.get("C:\\Users\\304022\\workspace\\circuit-designer\\src\\main\\resources\\static"),
-                            Paths.get("C:\\Users\\304022\\workspace\\circuit-designer\\target\\classes\\static")
+                            Paths.get("C:\\Users\\304022\\workspace\\circuit-designer\\target\\classes\\static"),
+                            false
                     );
                     Thread.sleep(1000);
                 } catch (Exception e) {
