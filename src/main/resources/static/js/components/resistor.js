@@ -2,6 +2,7 @@ import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
 import { removeComponent } from './component.js';
+import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 const { Subject } = rxjs;
 
 let counter = 1;
@@ -67,7 +68,7 @@ class Resistor {
     }
 
     getVoltage() {
-        return $(`#${this.elementId}`).width() / 100;
+        return convertPixelToVoltage($(`#${this.elementId}`).width());
     }
 
     getResistance() {

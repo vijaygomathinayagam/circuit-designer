@@ -2,6 +2,7 @@ import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { addSeriesConnectionContainer } from '../connections/series-connection.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
+import { convertVoltageToPixel } from '../data/voltage-pixel-converter.js';
 
 let counter = 1;
 
@@ -22,7 +23,7 @@ export function addBatteryContainer() {
 }
 
 function setBatteryCSS($batteryContainer, voltage) {
-    $batteryContainer.css('--battery-container-width', `${voltage * 100}px`);
+    $batteryContainer.css('--battery-container-width', `${convertVoltageToPixel(voltage)}px`);
     $batteryContainer.css('--battery-container-before-content', `"+${voltage}v"`);
     $batteryContainer.css('--battery-container-after-content', `"-${voltage}v"`);
 }
