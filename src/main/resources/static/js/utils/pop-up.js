@@ -1,16 +1,29 @@
-export function showInputDialog(title, initialValue, onSave) {
+import { getUnitNameForVariable } from '../data/unit-name.js';
+
+export function showInputDialog(title, variablesWithInitialValues, onSave) {
 
     const $overlay = getOverlay();
 
     const $popup = getPopup();
 
-    const $input = $("<input>", {
-        type: "text",
-        value: initialValue
-    }).css({
-        width: "100%",
-        marginBottom: "10px"
-    });
+    const variableInputDOMMap = new Map();
+    const $inputContainer = $('<div>', {
+        class: 'input-container'
+    }).css({ marginBottom: '20px' });
+    for (const [variable, initialValue] of Object.entries(variablesWithInitialValues)) {
+        const $label = $('<label>').text(variable);
+        const $input = $("<input>", {
+            type: "text",
+            value: initialValue
+        }).css({
+            width: "100%",
+        });
+        const $unitSpan = $('<span>').text(getUnitNameForVariable(variable)).css({
+            marginLeft: '5px'
+        });
+        $inputContainer.append($label).append($input).append($unitSpan);
+        variableInputDOMMap.set(variable, $input);
+    }
 
     const $saveBtn = $("<button>")
         .text("Save")
@@ -20,7 +33,11 @@ export function showInputDialog(title, initialValue, onSave) {
         .text("Cancel");
 
     $saveBtn.on("click", function () {
-        onSave($input.val());
+        const o = {};
+        for (const variable of Object.keys(variablesWithInitialValues)) {
+            o[variable] = variableInputDOMMap.get(variable).val();
+        }
+        onSave(o);
         closeDialog($overlay, $popup);
     });
 
@@ -31,13 +48,13 @@ export function showInputDialog(title, initialValue, onSave) {
             marginBottom: "10px",
             fontWeight: "bold"
         }),
-        $input,
+        $inputContainer,
         $("<div>").append($saveBtn, $cancelBtn)
     );
 
     $("body").append($overlay, $popup);
 
-    $input.focus().select();
+    $inputContainer.find('input').first().focus().select();
 }
 
 export function showMessageDialog(title, content) {

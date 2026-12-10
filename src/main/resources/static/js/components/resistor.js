@@ -5,19 +5,23 @@ import { removeComponent } from './component.js';
 
 let counter = 1;
 
-const DEFAULT_TOLERANCE = 0.25;
+const DEFAULT_TOLERANCE = 10;
+const MAX_POWER_DISSIPATION = 0.25;
 
 export function addResistor() {
     const containerDom = this;
-    showInputDialog('Add Resistor', 100, function(resistance) {
-        resistance = Number(resistance);
+    showInputDialog('Add Resistor', {
+        resistance: 100,
+        tolerance: DEFAULT_TOLERANCE,
+        'max power dissipation': MAX_POWER_DISSIPATION
+        }, function(o) {
         const elementId = `resistor-${counter++}`;
         const $resistorDom = $('<div>', {
             id: elementId,
             class: `resistor component`
         });
-        $resistorDom.css('--resistor-flex-grow', resistance);
-        const r = new Resistor(resistance, DEFAULT_TOLERANCE, elementId);
+        $resistorDom.css('--resistor-flex-grow', o.resistance);
+        const r = new Resistor(o.resistance, o['max power dissipation'], o.tolerance, elementId);
         getIdDataMap().set(elementId, r);
         $(containerDom).append($resistorDom);
         generateMenu(getMenuItems(), `#${elementId}`, true);
@@ -25,8 +29,9 @@ export function addResistor() {
 }
 
 class Resistor {
-    constructor(resistance, tolerance, elementId) {
+    constructor(resistance, maxPowerDissipation, tolerance, elementId) {
         this.resistance = Number(resistance);
+        this.maxPowerDissipation = Number(maxPowerDissipation);
         this.tolerance = Number(tolerance);
         this.elementId = elementId;
         this.intervalId = setInterval(() => { this.checkOperation() }, 1000);
@@ -36,12 +41,20 @@ class Resistor {
         this.resistance = Number(newResistance);
     }
 
+    setTolerance(newTolerance) {
+        this.tolerance = Number(newTolerance);
+    }
+
+    setMaxPowerDissipation(newMaxPowerDissipation) {
+        this.maxPowerDissipation = Number(newMaxPowerDissipation);
+    }
+
     getFourVariables() {
         return {
             voltage: this.getVoltage(),
-            resistance: this.resistance,
-            current: this.getVoltage() / this.resistance,
-            power: (this.getVoltage() * this.getVoltage()) / this.resistance
+            resistance: this.getResistance(),
+            current: this.getVoltage() / this.getResistance(),
+            power: (this.getVoltage() * this.getVoltage()) / this.getResistance()
         };
     }
 
@@ -50,11 +63,12 @@ class Resistor {
     }
 
     getResistance() {
-        return this.resistance;
+        // always considering the minimum resistance
+        return this.resistance * ((100 - this.tolerance) / 100);
     }
 
     checkOperation() {
-        if (this.getFourVariables().power > this.tolerance) {
+        if (this.getFourVariables().power > this.maxPowerDissipation) {
             $(`#${this.elementId}`).addClass('hot');
         } else {
             $(`#${this.elementId}`).removeClass('hot');
@@ -66,15 +80,23 @@ class Resistor {
     }
 }
 
-function editResistance() {
+function editVariables() {
     const elementId = $(this).attr("id");
     const currentResistance = getIdDataMap().get(elementId).resistance;
+    const currentTolerance = getIdDataMap().get(elementId).tolerance;
+    const currentMaxPowerDissipation = getIdDataMap().get(elementId).maxPowerDissipation;
 
     showInputDialog(
-        "Enter Resistance",
-        currentResistance,
-        function (newResistance) {
-            getIdDataMap().get(elementId).setResistance(newResistance);
+        "Enter variables",
+        {
+            'new resistance': currentResistance,
+            'new tolerance': currentTolerance,
+            'new max power dissipation': currentMaxPowerDissipation
+        },
+        function (o) {
+            getIdDataMap().get(elementId).setResistance(o['new resistance']);
+            getIdDataMap().get(elementId).setTolerance(o['new tolerance']);
+            getIdDataMap().get(elementId).setMaxPowerDissipation(o['new max power dissipation']);
         }
     );
 }
@@ -85,7 +107,7 @@ function showResistorData() {
 
 function getMenuItems() {
     return {
-        'item0': { name: "edit resistance", callback: editResistance },
+        'item0': { name: "edit variables", callback: editVariables },
         'item1': { name: 'show 4 variables', callback: showResistorData },
         'item2': { name: 'remove', callback: removeComponent }
     };

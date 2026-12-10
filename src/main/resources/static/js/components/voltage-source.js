@@ -1,19 +1,21 @@
 import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { addSeriesConnectionContainer } from '../connections/series-connection.js';
+import { getIdDataMap } from '../data/component-object-manager.js';
 
 let counter = 1;
 
 export function addBatteryContainer() {
-    showInputDialog('Add Battery', 1, function(voltage) {
-        voltage = Number(voltage);
+    showInputDialog('Add Battery', { voltage:  1 }, function(o) {
+        const voltage = Number(o.voltage);
         const elementId = `voltage-source-${counter++}`;
         const $batteryContainer = $('<div>', {
             id: elementId,
-            class: `battery-container-${voltage} battery-container`,
-            "data-voltage": voltage
+            class: `battery-container-${voltage} battery-container`
         });
         setBatteryCSS($batteryContainer, voltage);
+        const v = new VoltageSource(voltage, elementId);
+        getIdDataMap().set(elementId, v);
         $("#root-container").append($batteryContainer);
         generateMenu(getMenuItems(), `#${elementId}`, true);
     });
@@ -25,30 +27,31 @@ function setBatteryCSS($batteryContainer, voltage) {
     $batteryContainer.css('--battery-container-after-content', `"-${voltage}v"`);
 }
 
-function editVoltage(element) {
-    const currentVoltage =
-            $(this).attr("data-voltage") || "";
+function editVoltage() {
+    const elementId = $(this).attr("id");
+    const currentVoltage = getIdDataMap().get(elementId).voltage;
     const domElement = this;
 
     showInputDialog(
-        "Enter Voltage",
-        currentVoltage,
-        function (newVoltage) {
-            setBatteryCSS($(domElement), newVoltage);
+        "Edit Voltage",
+        { newVoltage: currentVoltage },
+        function (o) {
+            setBatteryCSS($(domElement), o.newVoltage);
+            getIdDataMap().get(elementId).setVoltage(o.newVoltage);
         }
     );
 }
 
-//class VoltageSource {
-//    constructor(voltage, id) {
-//        this.voltage = voltage;
-//        this.id = id;
-//    }
-//
-//    setVoltage(newVoltage) {
-//        this.voltage = newVoltage;
-//    }
-//}
+class VoltageSource {
+    constructor(voltage, elementId) {
+        this.voltage = voltage;
+        this.elementId = elementId;
+    }
+
+    setVoltage(newVoltage) {
+        this.voltage = newVoltage;
+    }
+}
 
 function getMenuItems() {
     return {
