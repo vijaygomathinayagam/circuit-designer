@@ -2,6 +2,7 @@ import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
 import { removeComponent } from './component.js';
+const { Subject } = rxjs;
 
 let counter = 1;
 
@@ -20,6 +21,10 @@ export function addResistor() {
             id: elementId,
             class: `resistor component`
         });
+        const $nameDisplayDom = $('<span>', {
+            class: 'name-display'
+        }).text(`${o.resistance} Ω`);
+        $resistorDom.append($nameDisplayDom);
         $resistorDom.css('--resistor-flex-grow', o.resistance);
         const r = new Resistor(o.resistance, o['max power dissipation'], o.tolerance, elementId);
         getIdDataMap().set(elementId, r);
@@ -35,10 +40,13 @@ class Resistor {
         this.tolerance = Number(tolerance);
         this.elementId = elementId;
         this.intervalId = setInterval(() => { this.checkOperation() }, 1000);
+        this.editResistanceEvent = new Subject();
+        this.editResistanceEvent.subscribe((o) => { this.updateDom(o); });
     }
 
     setResistance(newResistance) {
         this.resistance = Number(newResistance);
+        this.editResistanceEvent.next(this.resistance);
     }
 
     setTolerance(newTolerance) {
@@ -75,8 +83,14 @@ class Resistor {
         }
     }
 
+    updateDom(newResistance) {
+        $(`#${this.elementId} > .name-display`).text(`${newResistance} Ω`);
+        $(`#${this.elementId}`).css('--resistor-flex-grow', newResistance);
+    }
+
     destroy() {
         clearInterval(this.intervalId);
+        this.editResistanceEvent.unsubscribe();
     }
 }
 

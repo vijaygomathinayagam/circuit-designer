@@ -2,6 +2,7 @@ import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
 import { removeComponent } from './component.js';
+const { Subject } = rxjs;
 
 let counter = 1;
 const MAX_CURRENT = .02;
@@ -18,6 +19,10 @@ export function addLED() {
             id: elementId,
             class: `component led`
         });
+        const $nameDisplayDom = $('<span>', {
+            class: 'name-display'
+        }).text(`${forwardBias} V`);
+        $ledDom.append($nameDisplayDom);
         $ledDom.css('--led-flex-basis', `${forwardBias * 100}px`);
         const l = new LED(elementId, forwardBias, o['max current']);
         getIdDataMap().set(elementId, l);
@@ -32,6 +37,8 @@ class LED {
         this.forwardBias = Number(forwardBias);
         this.maxCurrent = Number(maxCurrent);
         this.intervalId = setInterval(() => { this.checkOperation() }, 100);
+        this.editForwardBiasEvent = new Subject();
+        this.editForwardBiasEvent.subscribe((o) => { this.updateDom(o); });
     }
 
     setForwardBias(newForwardBias) {
@@ -83,8 +90,14 @@ class LED {
         this.checkBrightness();
     }
 
+    updateDom(newForwardBias) {
+        $(`#${this.elementId} > .name-display`).text(`${newForwardBias} Ω`);
+        $(`#${this.elementId}`).css('--led-flex-basis', `${newForwardBias * 100}px`);
+    }
+
     destroy() {
         clearInterval(this.intervalId);
+        this.editResistanceEvent.unsubscribe();
     }
 }
 
