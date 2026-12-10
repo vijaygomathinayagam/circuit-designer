@@ -4,6 +4,7 @@ import { addResistor } from '../components/resistor.js';
 import { addLED } from '../components/led.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
 import { removeComponentContainer } from '../components/component.js';
+import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 
 let counter = 1;
 
@@ -26,7 +27,13 @@ class SeriesConnection {
     }
 
     getVoltage() {
-        return $(this.parentElement).width() / 100;
+        const totalVoltageDrop = convertPixelToVoltage($(this.parentElement).width());
+        let fixedVoltageDrop = 0;
+        $(`#${this.elementId} > .fixed-voltage`).each((index, element) => {
+            const fixedVoltageElementId = $(element).attr('id');
+            fixedVoltageDrop += getIdDataMap().get(fixedVoltageElementId).getVoltage();
+        });
+        return totalVoltageDrop - fixedVoltageDrop;
     }
 
     getResistance() {
@@ -40,11 +47,17 @@ class SeriesConnection {
     }
 
     getFourVariables() {
+        const current = this.getVoltage() / this.getResistance();
+        let fixedVoltageDrop = 0;
+        $(`#${this.elementId} > .fixed-voltage`).each((index, element) => {
+            const fixedVoltageElementId = $(element).attr('id');
+            fixedVoltageDrop += getIdDataMap().get(fixedVoltageElementId).getVoltage();
+        });
         return {
             voltage: this.getVoltage(),
             resistance: this.getResistance(),
-            current: this.getVoltage() / this.getResistance(),
-            power: (this.getVoltage() * this.getVoltage()) / this.getResistance()
+            current: current,
+            power: (this.getVoltage() * current) + (fixedVoltageDrop * current)
         };
     }
 
