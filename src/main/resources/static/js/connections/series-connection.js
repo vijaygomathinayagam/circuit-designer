@@ -26,14 +26,44 @@ class SeriesConnection {
         this.parentElement = parentElement;
     }
 
-    getVoltage() {
-        const totalVoltageDrop = convertPixelToVoltage($(this.parentElement).width());
+    getFixedVoltageDrop() {
         let fixedVoltageDrop = 0;
         $(`#${this.elementId} > .fixed-voltage`).each((index, element) => {
             const fixedVoltageElementId = $(element).attr('id');
             fixedVoltageDrop += getIdDataMap().get(fixedVoltageElementId).getVoltage();
         });
-        return totalVoltageDrop - fixedVoltageDrop;
+        return fixedVoltageDrop;
+    }
+
+    getVoltage() {
+        const totalVoltageDrop = convertPixelToVoltage($(this.parentElement).width());
+        return totalVoltageDrop - this.getFixedVoltageDrop();
+    }
+
+    checkIfRequiredVoltageAvailable() {
+        const availableVoltage = convertPixelToVoltage($(`#${this.elementId}`).closest('.battery-container').width());
+        if (availableVoltage >= this.getFixedVoltageDrop()) {
+            this.closeConnection();
+        }
+    }
+
+    openConnection() {
+        $(`#${this.elementId}`).css('display', 'none');
+        this.checkForAvailableVoltageIntervalId = setInterval(() => {
+            this.checkIfRequiredVoltageAvailable();
+        }, 100);
+        $(`#${this.elementId} > .component`).each((index, element) => {
+            const componentId = $(element).attr('id');
+            getIdDataMap().get(componentId).setIsIncluded(false);
+        });
+    }
+
+    closeConnection() {
+        $(`#${this.elementId}`).css('display', 'flex');
+        $(`#${this.elementId} > .component`).each((index, element) => {
+            const componentId = $(element).attr('id');
+            getIdDataMap().get(componentId).setIsIncluded(true);
+        });
     }
 
     getResistance() {

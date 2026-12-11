@@ -76,11 +76,17 @@ class Resistor {
         return this.resistance * ((100 - this.tolerance) / 100);
     }
 
+    setIsIncluded(isIncluded) {
+        this.isIncluded = isIncluded;
+    }
+
     checkOperation() {
-        if (this.getFourVariables().power > this.maxPowerDissipation) {
-            $(`#${this.elementId}`).addClass('hot');
-        } else {
-            $(`#${this.elementId}`).removeClass('hot');
+        if (this.isIncluded) {
+            if (this.getFourVariables().power > this.maxPowerDissipation) {
+                $(`#${this.elementId}`).addClass('hot');
+            } else {
+                $(`#${this.elementId}`).removeClass('hot');
+            }
         }
     }
 
