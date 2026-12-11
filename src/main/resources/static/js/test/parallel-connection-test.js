@@ -35,11 +35,11 @@ describe("Parallel connections tests", function () {
         await createParallelConnection(`#${getCreatedVoltageSourceId()}`);
         await createSeriesConnection(`#${getCreatedParallelConnectionId()}`);
         await createSeriesConnection(`#${getCreatedParallelConnectionId()}`);
-        await createParallelConnection(`#${getCreatedSeriesConnectionId()}`);
 
         //expect
         expect(getIdDataMap().get(getCreatedParallelConnectionId())).toBeDefined();
-        //expect($(`${getCreatedParallelConnectionId()} > ${getCreatedSeriesConnectionId()}`).is(":visible")).toBeTrue();
+        expect($(`#${getCreatedParallelConnectionId()} > #${getCreatedSeriesConnectionId()}`)
+            .is(":visible")).toBeTrue();
     });
 
     it("should show 4 variables", async function() {

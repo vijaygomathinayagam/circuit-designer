@@ -19,6 +19,7 @@ export async function triggerAndSelectMenuItem(selector, menuItemName, subMenuIt
                    .filter((index, element) => $(element).css('display') !== 'none')
                    .find('span')
                    .each((index, element) => { console.log($(element).text())});
+    await waitUntil(() => getMenuItemInOpenedContextMenu(menuItemName).is(":visible"));
     expect(getMenuItemInOpenedContextMenu(menuItemName).is(":visible")).toBeTrue();
     if (subMenuItemName) {
         getMenuItemInOpenedContextMenu(menuItemName).trigger('mouseenter');
