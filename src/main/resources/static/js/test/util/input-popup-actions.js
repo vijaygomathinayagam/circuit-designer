@@ -11,5 +11,6 @@ export async function enterValuesAndSave(variableValueObj) {
 
     // click save button
     $("button:contains('Save')").first().trigger("click");
+    await new Promise(resolve => setTimeout(resolve, 500));
     console.log(`Values entered in the input elements and clicked save button`);
 }

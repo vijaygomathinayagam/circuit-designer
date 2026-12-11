@@ -16,11 +16,17 @@ export function addParallelConnectionContainer() {
     const p = new ParallelConnection(elementId);
     getIdDataMap().set(elementId, p);
     $(this).append($parallelConnectionContainer);
-    //generateMenu(getMenuItems(), `#${elementId}`, true);
+    generateMenu(getMenuItems(), `#${elementId}`, true);
 }
 
 class ParallelConnection {
     constructor(elementId) {
         this.elementId = elementId;
     }
+}
+
+function getMenuItems() {
+    return {
+        'item0': { name: 'add series connection', callback: () => alert('hello') }
+    };
 }

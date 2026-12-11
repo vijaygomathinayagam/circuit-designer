@@ -8,14 +8,14 @@ export async function createVoltageSource(voltage) {
     triggerAndSelectMenuItem("#voltage-source-adder", 'Add battery');
 
     enterValuesAndSave({ voltage: voltage });
+    counter++;
 
     // wait until voltage source is visible
-    await waitUntil(() => $(`#voltage-source-${counter}`).is(":visible"));
-    counter += 1;
-    expect($(`#voltage-source-${getCreatedVoltageSourceCounter()}`).is(":visible")).toBeTrue();
-    console.log(`#voltage-source-${getCreatedVoltageSourceCounter()} created`);
+    await waitUntil(() => $(`#${getCreatedVoltageSourceId()}`).is(":visible"));
+    expect($(`#${getCreatedVoltageSourceId()}`).is(":visible")).toBeTrue();
+    console.log(`#${getCreatedVoltageSourceId()} created`);
 }
 
-export function getCreatedVoltageSourceCounter() {
-    return counter - 1;
+export function getCreatedVoltageSourceId() {
+    return `voltage-source-${counter - 1}`;
 }

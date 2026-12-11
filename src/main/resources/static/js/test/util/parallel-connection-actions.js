@@ -1,18 +1,18 @@
 import { waitUntil } from './dom-util.js';
 import { triggerAndSelectMenuItem } from './context-menu-actions.js';
-import { getCreatedVoltageSourceCounter } from './voltage-source-actions.js';
 
 let counter = 1;
 
-export async function createParallelConnection() {
-    await triggerAndSelectMenuItem(`#voltage-source-${getCreatedVoltageSourceCounter()}`, 'add parallel connection');
+export async function createParallelConnection(selector) {
+    await triggerAndSelectMenuItem(selector, 'add parallel connection');
+    counter++;
 
     // wait until series connection appears
-    await waitUntil(() => $(`#parallel-connection-${counter++}`).is(":visible"));
-    expect($(`#parallel-connection-${getCreatedParallelConnectionCounter()}`).is(":visible")).toBeTrue();
-    console.log(`#parallel-connection-${getCreatedParallelConnectionCounter()} created`);
+    await waitUntil(() => $(`#${getCreatedParallelConnectionId()}`).is(":visible"));
+    expect($(`#${getCreatedParallelConnectionId()}`).is(":visible")).toBeTrue();
+    console.log(`#${getCreatedParallelConnectionId()} created`);
 }
 
-export function getCreatedParallelConnectionCounter() {
-    return counter - 1;
+export function getCreatedParallelConnectionId() {
+    return `parallel-connection-${counter - 1}`;
 }

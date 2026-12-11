@@ -1,18 +1,18 @@
 import { waitUntil } from './dom-util.js';
 import { triggerAndSelectMenuItem } from './context-menu-actions.js';
-import { getCreatedVoltageSourceCounter } from './voltage-source-actions.js';
 
 let counter = 1;
 
-export async function createSeriesConnection() {
-    await triggerAndSelectMenuItem(`#voltage-source-${getCreatedVoltageSourceCounter()}`, 'add series connection');
+export async function createSeriesConnection(selector) {
+    await triggerAndSelectMenuItem(selector, 'add series connection');
+    counter++;
 
     // wait until series connection appears
-    await waitUntil(() => $(`#series-connection-${counter++}`).is(":visible"));
-    expect($(`#series-connection-${getCreatedSeriesConnectionCounter()}`).is(":visible")).toBeTrue();
-    console.log(`#series-connection-${getCreatedSeriesConnectionCounter()} created`);
+    await waitUntil(() => $(`#${getCreatedSeriesConnectionId()}`).is(":visible"));
+    expect($(`#${getCreatedSeriesConnectionId()}`).is(":visible")).toBeTrue();
+    console.log(`#${getCreatedSeriesConnectionId()} created`);
 }
 
-export function getCreatedSeriesConnectionCounter() {
-    return counter - 1;
+export function getCreatedSeriesConnectionId() {
+    return `series-connection-${counter - 1}`;
 }
