@@ -5,3 +5,5 @@ voltage scale
 circuit efficiency
 universal change subject and listener
 voltage clamping
+if parallel connection has one series connection and there are no components in that series connection, delete parallel connection
+update parallel connection width properly

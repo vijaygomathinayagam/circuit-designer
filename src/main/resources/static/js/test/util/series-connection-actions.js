@@ -16,3 +16,7 @@ export async function createSeriesConnection(selector) {
 export function getCreatedSeriesConnectionId() {
     return `series-connection-${counter - 1}`;
 }
+
+export function incrementCounterForEnclose() {
+    counter++;
+}

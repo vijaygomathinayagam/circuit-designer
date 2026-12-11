@@ -22,6 +22,7 @@ export function addSeriesConnectionContainer() {
     getIdDataMap().set(elementId, s);
     $(this).append($seriesConnectionContainer);
     generateMenu(getMenuItems(), `#${elementId}`, true);
+    return $seriesConnectionContainer;
 }
 
 class SeriesConnection {

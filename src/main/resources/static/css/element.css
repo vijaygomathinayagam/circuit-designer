@@ -110,9 +110,10 @@
 }
 
 .parallel-connection-container {
+    --parallel-connection-grow: 0;
     flex-direction: column;
     background-color: aqua;
-    flex: 1;
+    flex-grow: var(--parallel-connection-grow);
 }
 
 .parallel-connection-container > .series-connection-container {

@@ -2,8 +2,13 @@ import { waitUntil } from './util/dom-util.js';
 import { createVoltageSource, getCreatedVoltageSourceId } from './util/voltage-source-actions.js';
 import { createSeriesConnection, getCreatedSeriesConnectionId } from './util/series-connection-actions.js';
 import { triggerMenu, triggerAndSelectMenuItem } from './util/context-menu-actions.js';
-import { createParallelConnection, getCreatedParallelConnectionId } from './util/parallel-connection-actions.js';
-import { createResistor } from './util/resistor-actions.js';
+import {
+    createParallelConnection,
+    getCreatedParallelConnectionId,
+    encloseParallelConnectionOnSingleComponentCalled,
+    encloseParallelConnectionOnMultipleComponentsCalled
+} from './util/parallel-connection-actions.js';
+import { createResistor, getCreatedResistanceId } from './util/resistor-actions.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { openInfoPopup, closeInfoPopup } from './util/input-popup-actions.js';
 
@@ -56,6 +61,37 @@ describe("Parallel connections tests", function () {
         expect($('div:contains("0.002 ampere")').is(":visible")).toBeTrue();
         expect($('div:contains("0.0181 watt")').is(":visible")).toBeTrue();
         await closeInfoPopup();
+    });
+
+    it("user should able to see enclose it in parallel connection menu item in resistor(single component)",
+        async function() {
+        // setup
+        await createVoltageSource(9);
+        await createSeriesConnection(`#${getCreatedVoltageSourceId()}`);
+        await createResistor(`#${getCreatedSeriesConnectionId()}`, 470, 5, .25);
+        await triggerAndSelectMenuItem(`#${getCreatedResistanceId()}`, 'enclose it in parallel connection');
+
+        encloseParallelConnectionOnSingleComponentCalled();
+        expect($(`#${getCreatedParallelConnectionId()} > #${getCreatedSeriesConnectionId()}`)
+                    .is(":visible")).toBeTrue();
+        expect($(`#${getCreatedSeriesConnectionId()} > #${getCreatedResistanceId()}`)
+                    .is(":visible")).toBeTrue();
+    });
+
+    it("user should able to see enclose it in parallel connection menu item in resistor(multiple component)",
+        async function() {
+        // setup
+        await createVoltageSource(9);
+        await createSeriesConnection(`#${getCreatedVoltageSourceId()}`);
+        await createResistor(`#${getCreatedSeriesConnectionId()}`, 470, 5, .25);
+        await createResistor(`#${getCreatedSeriesConnectionId()}`, 470, 5, .25);
+        await triggerAndSelectMenuItem(`#${getCreatedResistanceId()}`, 'enclose it in parallel connection');
+
+        encloseParallelConnectionOnMultipleComponentsCalled();
+        expect($(`#${getCreatedParallelConnectionId()} > #${getCreatedSeriesConnectionId()}`)
+                    .is(":visible")).toBeTrue();
+        expect($(`#${getCreatedSeriesConnectionId()} > #${getCreatedResistanceId()}`)
+                    .is(":visible")).toBeTrue();
     });
 });
 

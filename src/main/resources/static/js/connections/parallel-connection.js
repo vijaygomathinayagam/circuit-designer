@@ -11,7 +11,7 @@ export function addParallelConnectionContainer() {
         return;
     }
     const elementId = `parallel-connection-${counter++}`;
-     const $parallelConnectionContainer = $('<div>', {
+    const $parallelConnectionContainer = $('<div>', {
         id: elementId,
         class: `parallel-connection-container component-container`
     });
@@ -19,6 +19,28 @@ export function addParallelConnectionContainer() {
     getIdDataMap().set(elementId, p);
     $(this).append($parallelConnectionContainer);
     generateMenu(getMenuItems(), `#${elementId}`, true);
+    return $parallelConnectionContainer;
+}
+
+export function encloseItInParallelConnection() {
+    const $componentElement = $(this);
+    const $seriesConnectionParent = $componentElement.parent('.series-connection-container');
+    if ($seriesConnectionParent.children('.component').length === 1) {
+        const $parentOfSeriesConnectionParent = $seriesConnectionParent
+            .parent('.component-container, .battery-container');
+        const seriesConnectionParentWidth = $seriesConnectionParent.width();
+        $seriesConnectionParent.detach();
+        const $parallelConnectionContainer = addParallelConnectionContainer.call($parentOfSeriesConnectionParent);
+        $parallelConnectionContainer.append($seriesConnectionParent);
+        $parallelConnectionContainer.css('--parallel-connection-grow', seriesConnectionParentWidth);
+    } else {
+        const componentElementWidth = $componentElement.width();
+        $componentElement.detach();
+        const $parallelConnectionContainer = addParallelConnectionContainer.call($seriesConnectionParent);
+        const $seriesConnectionContainer = addSeriesConnectionContainer.call($parallelConnectionContainer);
+        $seriesConnectionContainer.append($componentElement);
+        $parallelConnectionContainer.css('--parallel-connection-grow', componentElementWidth);
+    }
 }
 
 class ParallelConnection {

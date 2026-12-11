@@ -1,5 +1,6 @@
 import { waitUntil } from './dom-util.js';
 import { triggerAndSelectMenuItem } from './context-menu-actions.js';
+import { incrementCounterForEnclose } from './series-connection-actions.js';
 
 let counter = 1;
 
@@ -15,4 +16,13 @@ export async function createParallelConnection(selector) {
 
 export function getCreatedParallelConnectionId() {
     return `parallel-connection-${counter - 1}`;
+}
+
+export function encloseParallelConnectionOnSingleComponentCalled() {
+    counter++;
+}
+
+export function encloseParallelConnectionOnMultipleComponentsCalled() {
+    counter++;
+    incrementCounterForEnclose();
 }
