@@ -43,6 +43,7 @@ class Resistor {
         this.intervalId = setInterval(() => { this.checkOperation() }, 1000);
         this.editResistanceEvent = new Subject();
         this.editResistanceEvent.subscribe((o) => { this.updateDom(o); });
+        this.isIncluded = true;
     }
 
     setResistance(newResistance) {

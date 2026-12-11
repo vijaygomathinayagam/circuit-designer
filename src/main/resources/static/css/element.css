@@ -3,8 +3,6 @@
     --battery-container-width: 100px;
     --battery-container-before-content: "";
     --battery-container-after-content: "";
-    display: flex;
-    flex-direction: column;
     position: relative;
     min-height: 100px;
     box-sizing: content-box; /* width applies only to content */
@@ -99,7 +97,7 @@
 .series-connection-container, .parallel-connection-container {
     background-color: lightgrey;
     display: flex;
-    height: 100px;
+    min-height: 100px;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
@@ -114,4 +112,9 @@
 .parallel-connection-container {
     flex-direction: column;
     background-color: aqua;
+    flex: 1;
+}
+
+.parallel-connection-container > .series-connection-container {
+    align-self: stretch;
 }

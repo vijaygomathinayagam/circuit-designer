@@ -5,6 +5,7 @@ import { addLED } from '../components/led.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
 import { removeComponentContainer } from '../components/component.js';
 import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
+import { addParallelConnectionContainer } from './parallel-connection.js';
 
 let counter = 1;
 
@@ -110,7 +111,8 @@ function getMenuItems() {
             'resistor': { name: 'resistor', callback: addResistor },
             'led': { name: 'led', callback: addLED },
         } },
-        'item1': { name: 'show 4 variables', callback: showSeriesConnectionData },
-        'item2': { name: 'remove', callback: removeComponentContainer }
+        'item1': { name: 'add parallel connection', callback: addParallelConnectionContainer },
+        'item2': { name: 'show 4 variables', callback: showSeriesConnectionData },
+        'item3': { name: 'remove', callback: removeComponentContainer }
     };
 }

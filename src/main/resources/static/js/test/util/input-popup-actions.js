@@ -1,4 +1,5 @@
 import { waitUntil } from './dom-util.js';
+import { triggerAndSelectMenuItem } from './context-menu-actions.js';
 
 export async function enterValuesAndSave(variableValueObj) {
     // wait until popup is visible
@@ -11,6 +12,18 @@ export async function enterValuesAndSave(variableValueObj) {
 
     // click save button
     $("button:contains('Save')").first().trigger("click");
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await waitUntil(() => !$('.input-container').is(":visible"));
     console.log(`Values entered in the input elements and clicked save button`);
+}
+
+export async function openInfoPopup(selector) {
+    await triggerAndSelectMenuItem(selector, 'show 4 variables');
+    await waitUntil(() => $('.table-container').is(":visible"));
+    console.log('info popup opened');
+}
+
+export async function closeInfoPopup() {
+    // click close button
+    $("button:contains('close')").first().trigger("click");
+    await waitUntil(() => !$('.table-container').is(":visible"));
 }
