@@ -9,6 +9,10 @@ import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 let counter = 1;
 
 export function addSeriesConnectionContainer() {
+    if ($(this).hasClass('battery-container') && $(this).children('.series-connection-container').length > 0) {
+        alert('Only one series connection can be added to voltage source');
+        return;
+    }
     const elementId = `series-connection-${counter++}`;
     const $seriesConnectionContainer = $('<div>', {
         id: elementId,
