@@ -14,7 +14,8 @@ export function showInputDialog(title, variablesWithInitialValues, onSave) {
         const $label = $('<label>').text(variable);
         const $input = $("<input>", {
             type: "text",
-            value: initialValue
+            value: initialValue,
+            name: variable.replaceAll(" ", "")
         }).css({
             width: "100%",
         });

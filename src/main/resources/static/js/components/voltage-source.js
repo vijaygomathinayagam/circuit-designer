@@ -3,6 +3,7 @@ import { generateMenu } from '../utils/context-menu.js';
 import { addSeriesConnectionContainer } from '../connections/series-connection.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { convertVoltageToPixel } from '../data/voltage-pixel-converter.js';
+import { addParallelConnectionContainer } from '../connections/parallel-connection.js';
 
 let counter = 1;
 
@@ -12,7 +13,7 @@ export function addBatteryContainer() {
         const elementId = `voltage-source-${counter++}`;
         const $batteryContainer = $('<div>', {
             id: elementId,
-            class: `battery-container-${voltage} battery-container`
+            class: `battery-container`
         });
         setBatteryCSS($batteryContainer, voltage);
         const v = new VoltageSource(voltage, elementId);
@@ -58,5 +59,6 @@ function getMenuItems() {
     return {
         'item0': { name: "edit voltage", callback: editVoltage },
         'item1': { name: 'add series connection', callback: addSeriesConnectionContainer },
+        'item2': { name: 'add parallel connection', callback: addParallelConnectionContainer }
     };
 }

@@ -9,8 +9,8 @@ import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 let counter = 1;
 
 export function addSeriesConnectionContainer() {
-    if ($(this).hasClass('battery-container') && $(this).children('.series-connection-container').length > 0) {
-        alert('Only one series connection can be added to voltage source');
+    if ($(this).hasClass('battery-container') && $(this).children('.component-container').length > 0) {
+        alert('Only one connection can be added to voltage source');
         return;
     }
     const elementId = `series-connection-${counter++}`;
@@ -18,16 +18,15 @@ export function addSeriesConnectionContainer() {
         id: elementId,
         class: `series-connection-container component-container`
     });
-    const s = new SeriesConnection(elementId, this);
+    const s = new SeriesConnection(elementId);
     getIdDataMap().set(elementId, s);
     $(this).append($seriesConnectionContainer);
     generateMenu(getMenuItems(), `#${elementId}`, true);
 }
 
 class SeriesConnection {
-    constructor(elementId, parentElement) {
+    constructor(elementId) {
         this.elementId = elementId;
-        this.parentElement = parentElement;
     }
 
     getFixedVoltageDrop() {
@@ -40,7 +39,8 @@ class SeriesConnection {
     }
 
     getVoltage() {
-        const totalVoltageDrop = convertPixelToVoltage($(this.parentElement).width());
+        const $parentElement = $(`#${this.elementId}`).closest('.parallel-connection-container, .battery-container');
+        const totalVoltageDrop = convertPixelToVoltage($parentElement.width());
         return totalVoltageDrop - this.getFixedVoltageDrop();
     }
 

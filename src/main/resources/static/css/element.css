@@ -96,7 +96,7 @@
     width: 50%;
 }
 
-.series-connection-container {
+.series-connection-container, .parallel-connection-container {
     background-color: lightgrey;
     display: flex;
     height: 100px;
@@ -109,4 +109,9 @@
 
 .series-connection-container:nth-child(odd) {
     background-color: antiquewhite;
+}
+
+.parallel-connection-container {
+    flex-direction: column;
+    background-color: aqua;
 }
