@@ -1,5 +1,5 @@
 import { waitUntil } from './util/dom-util.js';
-import { createVoltageSource, getCreatedVoltageSourceId } from './util/voltage-source-actions.js';
+import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } from './util/voltage-source-actions.js';
 import { createSeriesConnection, getCreatedSeriesConnectionId } from './util/series-connection-actions.js';
 import { triggerMenu, triggerAndSelectMenuItem } from './util/context-menu-actions.js';
 import {
@@ -11,13 +11,13 @@ import {
 import { createResistor, getCreatedResistanceId } from './util/resistor-actions.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { openInfoPopup, closeInfoPopup } from './util/input-popup-actions.js';
+import * as commonTest from './common.js';
 
 // Jasmine test suite
 describe("Parallel connections tests", function () {
 
-    beforeEach(async function() {
-        $(`#${getCreatedVoltageSourceId()}`).remove();
-        await waitUntil(() => !$(`#${getCreatedVoltageSourceId()}`).is(":visible"));
+    afterEach(async function() {
+        removeVoltageSource();
     });
 
     it("should not allow user to add parallel connection inside a battery if a connection already exists",
@@ -94,24 +94,3 @@ describe("Parallel connections tests", function () {
                     .is(":visible")).toBeTrue();
     });
 });
-
-const intervalId = setInterval(() => {
-    if ($('.jasmine-failed').length > 0) {
-        sendResult('failure');
-        clearInterval(intervalId);
-        return;
-    }
-    if ($('.jasmine-passed').length > 0) {
-        sendResult('success');
-        clearInterval(intervalId);
-    }
-}, 1000);
-
-function sendResult(result) {
-    if (window.opener) {
-        window.opener.postMessage(
-            result,
-            window.location.origin
-        );
-    }
-}

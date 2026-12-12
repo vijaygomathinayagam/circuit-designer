@@ -133,6 +133,7 @@ function getMenuItems() {
         'item0': { name: "edit variables", callback: editVariables },
         'item1': { name: 'show 4 variables', callback: showResistorData },
         'item2': { name: 'remove', callback: removeComponent },
-        'item3': { name: 'enclose it in parallel connection', callback: encloseItInParallelConnection }
+        'item3': { name: 'enclose it in parallel connection', callback: encloseItInParallelConnection },
+        'item4': { name: 'convert to rheostat', callback: () => console.log('hello') }
     };
 }

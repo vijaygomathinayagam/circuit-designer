@@ -13,18 +13,23 @@ export async function triggerMenu(selector) {
 
 export async function triggerAndSelectMenuItem(selector, menuItemName, subMenuItemName) {
     await triggerMenu(selector);
+
+    console.log(`waiting for menu item: ${menuItemName} to appear.`);
+    await waitUntil(() => getMenuItemInOpenedContextMenu(menuItemName).is(":visible"));
     // listing displayed menu items
     console.log('displayed menu items')
-    $('.context-menu-list.context-menu-root')
-                   .filter((index, element) => $(element).css('display') !== 'none')
-                   .find('span')
-                   .each((index, element) => { console.log($(element).text())});
-    await waitUntil(() => getMenuItemInOpenedContextMenu(menuItemName).is(":visible"));
+        $('.context-menu-list.context-menu-root')
+                       .filter((index, element) => $(element).css('display') !== 'none')
+                       .find('span')
+                       .each((index, element) => { console.log($(element).text())});
     expect(getMenuItemInOpenedContextMenu(menuItemName).is(":visible")).toBeTrue();
     if (subMenuItemName) {
         getMenuItemInOpenedContextMenu(menuItemName).trigger('mouseenter');
+        console.log(`context menu item ${menuItemName} hovered`);
+        console.log(`waiting for sub menu: ${subMenuItemName} to appear`);
         await waitUntil(() => getMenuItemInOpenedContextMenu(menuItemName).children('.context-menu-list'));
         getMenuItemInOpenedContextMenu(menuItemName).find(`span:contains("${subMenuItemName}")`).trigger("mouseup");
+        console.log(`context sub menu item ${subMenuItemName} clicked`);
     } else {
         // click menu item
         getMenuItemInOpenedContextMenu(menuItemName).trigger("mouseup");

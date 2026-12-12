@@ -1,5 +1,5 @@
 const htmlFiles = [
-    "test/parallel-connection-test.html",
+    "/test/circuit-designer-test.html",
 ];
 
 let currentIndex = 0;

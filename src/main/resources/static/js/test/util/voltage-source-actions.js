@@ -16,6 +16,12 @@ export async function createVoltageSource(voltage) {
     console.log(`#${getCreatedVoltageSourceId()} created`);
 }
 
+export async function removeVoltageSource() {
+    $(`#${getCreatedVoltageSourceId()}`).remove();
+    console.log('waiting for voltage source to be removed');
+    await waitUntil(() => !$(`#${getCreatedVoltageSourceId()}`).is(":visible"));
+}
+
 export function getCreatedVoltageSourceId() {
     return `voltage-source-${counter - 1}`;
 }
