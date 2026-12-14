@@ -40,6 +40,7 @@ class LED {
         this.intervalId = setInterval(() => { this.checkOperation() }, 100);
         this.editForwardBiasEvent = new Subject();
         this.editForwardBiasEvent.subscribe((o) => { this.updateDom(o); });
+        this.isIncluded = true;
     }
 
     setForwardBias(newForwardBias) {
@@ -86,9 +87,26 @@ class LED {
         }
     }
 
+    checkAvailableVoltage() {
+        const parentSeriesConnectionId = $(`#${this.elementId}`).closest('.series-connection-container').attr('id');
+        const seriesConnectionVoltage = getIdDataMap().get(parentSeriesConnectionId).getVoltage();
+        if (seriesConnectionVoltage < 0) {
+            getIdDataMap().get(parentSeriesConnectionId).openConnection();
+        } else {
+            getIdDataMap().get(parentSeriesConnectionId).closeConnection();
+        }
+    }
+
+    setIsIncluded(isIncluded) {
+        this.isIncluded = isIncluded;
+    }
+
     checkOperation() {
-        this.checkCurrent();
-        this.checkBrightness();
+        if (this.isIncluded) {
+            this.checkCurrent();
+            this.checkBrightness();
+            this.checkAvailableVoltage();
+        }
     }
 
     updateDom(newForwardBias) {

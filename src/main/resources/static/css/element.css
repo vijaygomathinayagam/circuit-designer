@@ -3,8 +3,6 @@
     --battery-container-width: 100px;
     --battery-container-before-content: "";
     --battery-container-after-content: "";
-    display: flex;
-    flex-direction: column;
     position: relative;
     min-height: 100px;
     box-sizing: content-box; /* width applies only to content */
@@ -97,9 +95,13 @@
 }
 
 .series-connection-container {
+    position: relative;
+}
+
+.series-connection-container, .parallel-connection-container {
     background-color: lightgrey;
     display: flex;
-    height: 100px;
+    min-height: 100px;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
@@ -109,4 +111,22 @@
 
 .series-connection-container:nth-child(odd) {
     background-color: antiquewhite;
+}
+
+.parallel-connection-container {
+    --parallel-connection-grow: 0;
+    flex-direction: column;
+    background-color: aqua;
+    flex-grow: var(--parallel-connection-grow);
+}
+
+.parallel-connection-container > .series-connection-container {
+    align-self: stretch;
+}
+
+.wiper {
+    position: absolute;
+    bottom: 20px;
+    left: .5%;
+    width: 99%;
 }

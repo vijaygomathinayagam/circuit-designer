@@ -9,31 +9,66 @@ import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 let counter = 1;
 
 export function addSeriesConnectionContainer() {
+    if ($(this).hasClass('battery-container') && $(this).children('.component-container').length > 0) {
+        alert('Only one connection can be added to voltage source');
+        return;
+    }
     const elementId = `series-connection-${counter++}`;
     const $seriesConnectionContainer = $('<div>', {
         id: elementId,
         class: `series-connection-container component-container`
     });
-    const s = new SeriesConnection(elementId, this);
+    const s = new SeriesConnection(elementId);
     getIdDataMap().set(elementId, s);
     $(this).append($seriesConnectionContainer);
     generateMenu(getMenuItems(), `#${elementId}`, true);
+    return $seriesConnectionContainer;
 }
 
 class SeriesConnection {
-    constructor(elementId, parentElement) {
+    constructor(elementId) {
         this.elementId = elementId;
-        this.parentElement = parentElement;
     }
 
-    getVoltage() {
-        const totalVoltageDrop = convertPixelToVoltage($(this.parentElement).width());
+    getFixedVoltageDrop() {
         let fixedVoltageDrop = 0;
         $(`#${this.elementId} > .fixed-voltage`).each((index, element) => {
             const fixedVoltageElementId = $(element).attr('id');
             fixedVoltageDrop += getIdDataMap().get(fixedVoltageElementId).getVoltage();
         });
-        return totalVoltageDrop - fixedVoltageDrop;
+        return fixedVoltageDrop;
+    }
+
+    getVoltage() {
+        const $parentElement = $(`#${this.elementId}`).closest('.parallel-connection-container, .battery-container');
+        const totalVoltageDrop = convertPixelToVoltage($parentElement.width());
+        return totalVoltageDrop - this.getFixedVoltageDrop();
+    }
+
+    checkIfRequiredVoltageAvailable() {
+        const availableVoltage = convertPixelToVoltage($(`#${this.elementId}`).closest('.battery-container').width());
+        if (availableVoltage >= this.getFixedVoltageDrop()) {
+            this.closeConnection();
+        }
+    }
+
+    openConnection() {
+        $(`#${this.elementId}`).css('display', 'none');
+        this.checkForAvailableVoltageIntervalId = setInterval(() => {
+            this.checkIfRequiredVoltageAvailable();
+        }, 100);
+        $(`#${this.elementId} > .component`).each((index, element) => {
+            const componentId = $(element).attr('id');
+            getIdDataMap().get(componentId).setIsIncluded(false);
+        });
+    }
+
+    closeConnection() {
+        $(`#${this.elementId}`).css('display', 'flex');
+        $(`#${this.elementId} > .component`).each((index, element) => {
+            const componentId = $(element).attr('id');
+            getIdDataMap().get(componentId).setIsIncluded(true);
+        });
     }
 
     getResistance() {
