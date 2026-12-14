@@ -5,9 +5,9 @@ import { enterValuesAndSave } from './input-popup-actions.js';
 let counter = 1;
 
 export async function createResistor(selector, resistance, tolerance, maxPowerDissipation) {
-    triggerAndSelectMenuItem(selector, 'add component', 'resistor');
+    await triggerAndSelectMenuItem(selector, 'add component', 'resistor');
 
-    enterValuesAndSave({
+    await enterValuesAndSave({
         resistance: resistance,
         tolerance: tolerance,
         'max power dissipation': maxPowerDissipation

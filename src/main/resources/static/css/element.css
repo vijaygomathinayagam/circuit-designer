@@ -94,6 +94,10 @@
     width: 50%;
 }
 
+.series-connection-container {
+    position: relative;
+}
+
 .series-connection-container, .parallel-connection-container {
     background-color: lightgrey;
     display: flex;
@@ -118,4 +122,11 @@
 
 .parallel-connection-container > .series-connection-container {
     align-self: stretch;
+}
+
+.wiper {
+    position: absolute;
+    bottom: 20px;
+    left: .5%;
+    width: 99%;
 }

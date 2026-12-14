@@ -4,12 +4,31 @@ import { getIdDataMap, showFourVariables } from '../data/component-object-manage
 import { removeComponent } from './component.js';
 import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 import { encloseItInParallelConnection } from '../connections/parallel-connection.js';
+import { convertToRheostat } from './rheostat.js';
+import { convertToPotentiometer } from './potentiometer.js';
 const { Subject } = rxjs;
 
 let counter = 1;
 
 const DEFAULT_TOLERANCE = 10;
 const MAX_POWER_DISSIPATION = 0.25;
+
+export function addResistorWithVariables(elementId, resistance, tolerance, maxPowerDissipation) {
+    const $resistorDom = $('<div>', {
+        id: elementId,
+        class: `resistor component`
+    });
+    const $nameDisplayDom = $('<span>', {
+        class: 'name-display'
+    }).text(`${resistance} Ω`);
+    $resistorDom.append($nameDisplayDom);
+    $resistorDom.css('--resistor-flex-grow', resistance);
+    const r = new Resistor(resistance, maxPowerDissipation, tolerance, elementId);
+    getIdDataMap().set(elementId, r);
+    $(this).append($resistorDom);
+    generateMenu(getMenuItems(), `#${elementId}`, true);
+    return $resistorDom;
+}
 
 export function addResistor() {
     const containerDom = this;
@@ -19,19 +38,7 @@ export function addResistor() {
         'max power dissipation': MAX_POWER_DISSIPATION
         }, function(o) {
         const elementId = `resistor-${counter++}`;
-        const $resistorDom = $('<div>', {
-            id: elementId,
-            class: `resistor component`
-        });
-        const $nameDisplayDom = $('<span>', {
-            class: 'name-display'
-        }).text(`${o.resistance} Ω`);
-        $resistorDom.append($nameDisplayDom);
-        $resistorDom.css('--resistor-flex-grow', o.resistance);
-        const r = new Resistor(o.resistance, o['max power dissipation'], o.tolerance, elementId);
-        getIdDataMap().set(elementId, r);
-        $(containerDom).append($resistorDom);
-        generateMenu(getMenuItems(), `#${elementId}`, true);
+        addResistorWithVariables.call(containerDom, elementId, o.resistance, o.tolerance, o['max power dissipation']);
     });
 }
 
@@ -103,6 +110,17 @@ class Resistor {
     }
 }
 
+export class Rheostat extends Resistor {
+    constructor(elementId, resistor) {
+        super(resistor.resistance,
+            resistor.maxPowerDissipation,
+            resistor.tolerance,
+            elementId);
+        this.elementId = elementId;
+        this.availableResistance = resistor.resistance;
+    }
+}
+
 function editVariables() {
     const elementId = $(this).attr("id");
     const currentResistance = getIdDataMap().get(elementId).resistance;
@@ -110,7 +128,7 @@ function editVariables() {
     const currentMaxPowerDissipation = getIdDataMap().get(elementId).maxPowerDissipation;
 
     showInputDialog(
-        "Enter variables",
+        "Enter variables for resistor",
         {
             'new resistance': currentResistance,
             'new tolerance': currentTolerance,
@@ -128,12 +146,13 @@ function showResistorData() {
    showFourVariables($(this).attr("id"));
 }
 
-function getMenuItems() {
+export function getMenuItems() {
     return {
         'item0': { name: "edit variables", callback: editVariables },
         'item1': { name: 'show 4 variables', callback: showResistorData },
         'item2': { name: 'remove', callback: removeComponent },
         'item3': { name: 'enclose it in parallel connection', callback: encloseItInParallelConnection },
-        'item4': { name: 'convert to rheostat', callback: () => console.log('hello') }
+        'item4': { name: 'convert to rheostat', callback: convertToRheostat },
+        'item5': { name: 'convert to potentiometer', callback: convertToPotentiometer }
     };
 }

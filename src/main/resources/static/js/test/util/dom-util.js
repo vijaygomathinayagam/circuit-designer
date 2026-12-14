@@ -1,4 +1,4 @@
-const { interval, firstValueFrom } = rxjs;
+const { interval, firstValueFrom, timer } = rxjs;
 const { startWith, filter, take, timeout } = rxjs;
 
 export async function waitUntil(condition, timeoutMs = 1000) {
@@ -10,4 +10,8 @@ export async function waitUntil(condition, timeoutMs = 1000) {
             timeout({ first: timeoutMs })
         )
     );
+}
+
+export async function waitForMilliSeconds(milliSeconds) {
+    await firstValueFrom(timer(milliSeconds));
 }

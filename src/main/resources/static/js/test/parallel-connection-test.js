@@ -16,7 +16,7 @@ import * as commonTest from './common.js';
 // Jasmine test suite
 describe("Parallel connections tests", function () {
 
-    afterEach(async function() {
+    beforeEach(async function() {
         removeVoltageSource();
     });
 

@@ -3,6 +3,7 @@ import { triggerAndSelectMenuItem } from './context-menu-actions.js';
 
 export async function enterValuesAndSave(variableValueObj) {
     // wait until popup is visible
+    console.log('waiting for popup with ".input-container" to appear');
     await waitUntil(() => $('.input-container').is(":visible"));
     expect($(".input-container").is(":visible")).toBeTrue();
 
@@ -12,6 +13,7 @@ export async function enterValuesAndSave(variableValueObj) {
 
     // click save button
     $("button:contains('Save')").first().trigger("click");
+    console.log('waiting for popup with ".input-container" to disappear');
     await waitUntil(() => !$('.input-container').is(":visible"));
     console.log(`Values entered in the input elements and clicked save button`);
 }

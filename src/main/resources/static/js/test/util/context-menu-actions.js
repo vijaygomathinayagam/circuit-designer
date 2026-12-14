@@ -38,7 +38,7 @@ export async function triggerAndSelectMenuItem(selector, menuItemName, subMenuIt
     }
 }
 
-function getMenuItemInOpenedContextMenu(menuItemName) {
+export function getMenuItemInOpenedContextMenu(menuItemName) {
     return $('.context-menu-list.context-menu-root')
                .filter((index, element) => $(element).css('display') !== 'none')
                .first()

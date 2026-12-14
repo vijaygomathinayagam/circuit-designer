@@ -2,6 +2,7 @@ import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
 import { addSeriesConnectionContainer } from './series-connection.js';
 import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
+import { removeComponentContainer } from '../components/component.js';
 
 let counter = 1;
 
@@ -28,18 +29,20 @@ export function encloseItInParallelConnection() {
     if ($seriesConnectionParent.children('.component').length === 1) {
         const $parentOfSeriesConnectionParent = $seriesConnectionParent
             .parent('.component-container, .battery-container');
-        const seriesConnectionParentWidth = $seriesConnectionParent.width();
+        const seriesConnectionParentResistance = getIdDataMap()
+            .get($seriesConnectionParent.attr('id')).getResistance();
         $seriesConnectionParent.detach();
         const $parallelConnectionContainer = addParallelConnectionContainer.call($parentOfSeriesConnectionParent);
         $parallelConnectionContainer.append($seriesConnectionParent);
-        $parallelConnectionContainer.css('--parallel-connection-grow', seriesConnectionParentWidth);
+        $parallelConnectionContainer.css('--parallel-connection-grow', seriesConnectionParentResistance);
     } else {
-        const componentElementWidth = $componentElement.width();
+        const componentElementResistance = getIdDataMap()
+           .get($componentElement.attr('id')).getResistance();
         $componentElement.detach();
         const $parallelConnectionContainer = addParallelConnectionContainer.call($seriesConnectionParent);
         const $seriesConnectionContainer = addSeriesConnectionContainer.call($parallelConnectionContainer);
         $seriesConnectionContainer.append($componentElement);
-        $parallelConnectionContainer.css('--parallel-connection-grow', componentElementWidth);
+        $parallelConnectionContainer.css('--parallel-connection-grow', componentElementResistance);
     }
 }
 
@@ -82,5 +85,6 @@ function getMenuItems() {
     return {
         'item0': { name: 'add series connection', callback: addSeriesConnectionContainer },
         'item1': { name: 'show 4 variables', callback: showParallelConnectionData },
+        'item2': { name: 'remove', callback: removeComponentContainer }
     };
 }
