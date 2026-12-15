@@ -23,7 +23,8 @@ export function convertToRheostat() {
     $wiper.slider('value', 100);
     const menuItemsforRheostat = {};
     for (const [key, value] of Object.entries(getMenuItems())) {
-        if (value.name === 'convert to rheostat') {
+        if (value.name === 'convert to rheostat'
+                || value.name === 'convert to potentiometer') {
             continue;
         }
         menuItemsforRheostat[key] = value;

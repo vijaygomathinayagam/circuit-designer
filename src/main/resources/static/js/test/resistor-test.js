@@ -10,7 +10,6 @@ import {
     getCreatedPotentiometerId,
     editVariablesForPotentiometer } from './util/potentiometer-actions.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
-import { enterValuesAndSave } from './util/input-popup-actions.js';
 
 describe("Resistor tests", function () {
     beforeEach(async function() {

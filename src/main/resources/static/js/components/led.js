@@ -3,6 +3,7 @@ import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
 import { removeComponent } from './component.js';
 import { convertVoltageToPixel } from '../data/voltage-pixel-converter.js';
+import { encloseComponentInSPDT } from './spdt.js';
 const { Subject } = rxjs;
 
 let counter = 1;
@@ -143,6 +144,7 @@ function getMenuItems() {
     return {
         'item0': { name: "edit variables", callback: editVariables },
         'item1': { name: 'show 4 variables', callback: showLEDData },
-        'item2': { name: 'remove', callback: removeComponent }
+        'item2': { name: 'remove', callback: removeComponent },
+        'item3': { name: 'enclose in spdt switch', callback: encloseComponentInSPDT }
     };
 }
