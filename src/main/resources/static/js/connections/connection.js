@@ -23,6 +23,14 @@ export class Connection extends ElectronicElement {
                 }
             }
         }
+        if (isConnectionEnabled && this.addedSwitches.has(SWITCH_TYPES.SPDT_XOR)) {
+            for (const [ switchObject1, switchObject2 ] of this.addedSwitches.get(SWITCH_TYPES.SPDT_XOR)) {
+                if (switchObject1.getState() === switchObject2.getState()) {
+                    isConnectionEnabled = false;
+                    break;
+                }
+            }
+        }
         if (!isConnectionEnabled) {
             getIdDataMap().get(this.elementId).openConnection();
         } else {

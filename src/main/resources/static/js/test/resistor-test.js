@@ -9,10 +9,12 @@ import {
     getCreatedPotentiometerId,
     editVariablesForPotentiometer } from './util/potentiometer-actions.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
+import { removeCircuitControls } from './util/circuit-controls.js';
 
 describe("Resistor tests", function () {
     beforeEach(async function() {
         removeVoltageSource();
+        removeCircuitControls();
     });
 
     it("resistor should display 'convert to rheostat' option but not rheostat", async function() {

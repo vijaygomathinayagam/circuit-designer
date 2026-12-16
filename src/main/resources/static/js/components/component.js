@@ -1,4 +1,5 @@
 import { getIdDataMap } from '../data/component-object-manager.js';
+import { SWITCH_TYPES } from '../enums/switch-types.js';
 import { ElectronicElement } from './electronic-element.js';
 
 export function removeComponent() {
@@ -19,6 +20,25 @@ export function removePotentiometer() {
     removeComponent.call($(`#${potentiometerId}`));
 }
 
+function removeAddedSwitches() {
+    const containerElementId = $(this).attr('id');
+    for (const [key, value] of getIdDataMap().get(containerElementId).addedSwitches) {
+        if (key === SWITCH_TYPES.SPDT) {
+            value.forEach(switchObject => { 
+                switchObject.destroy();
+                $(`#${switchObject.elementId}`).remove();
+            });
+        } else if (key === SWITCH_TYPES.SPDT_XOR) {
+            value.forEach(([ switchObject1, switchObject2])  => { 
+                switchObject1.destroy();
+                switchObject2.destroy();
+                $(`#${switchObject1.elementId}`).remove();
+                $(`#${switchObject2.elementId}`).remove();
+            });
+        }
+    }
+}
+
 export function removeComponentContainer() {
     const $componentContainerElement = $(this);
     $componentContainerElement
@@ -34,6 +54,7 @@ export function removeComponentContainer() {
     $componentContainerElement.children('.component').each((index, element) => {
         removeComponent.call(element);
     });
+    removeAddedSwitches.call(this);
     removeComponent.call(this);
 }
 

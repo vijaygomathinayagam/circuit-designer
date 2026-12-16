@@ -83,6 +83,16 @@ class ParallelConnection extends Connection {
             const childSeriesConnectionContainerId = $(element).attr('id');
             getIdDataMap().get(childSeriesConnectionContainerId).openConnection();
         });
+        // open its parent series connection only if it is not already opened
+        // as series connection open connection calls this method, it would result in stackoverflow
+        // if following check is not done
+        if ($(`#${this.elementId}`).parent('.series-connection-container').length === 0) {
+            return;
+        }
+        const parentSeriesConnectionContainerId = $(`#${this.elementId}`).parent('.series-connection-container').attr('id');
+        if (getIdDataMap().get(parentSeriesConnectionContainerId).isIncluded) {
+            getIdDataMap().get(parentSeriesConnectionContainerId).openConnection();
+        }
     }
 
     closeConnection() {
@@ -94,6 +104,10 @@ class ParallelConnection extends Connection {
     }
 
     checkConnection() {
+        // if no series connection is added inside, no need to open
+        if ($(`#${this.elementId} > .series-connection-container`).length === 0) {
+            return;
+        }
         if ($(`#${this.elementId} > .series-connection-container`)
                 .toArray()
                 .map(element => $(element).attr('id'))

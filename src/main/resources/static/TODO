@@ -20,3 +20,4 @@ parallel connection checking whether a series connection is included
 clean up switch
 remove unwanted $ wrapping
 implement SPST for all elements
+opening a parallel connection should also open its parent series connection

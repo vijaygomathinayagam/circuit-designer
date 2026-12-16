@@ -2,7 +2,7 @@ import { addResistorWithVariables } from './resistor.js';
 import { showInputDialog } from '../utils/pop-up.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
 import { generateMenu } from '../utils/context-menu.js';
-import { removePotentiometer } from './component.js';
+import { removeComponent, removePotentiometer } from './component.js';
 import { encloseItInParallelConnection } from '../connections/parallel-connection.js';
 
 let counter = 1;
@@ -63,9 +63,7 @@ class Potentiometer {
 }
 
 function deleteExistingResistor(existingResistorElement) {
-    const existingResistorId =  $(existingResistorElement).attr('id');
-    getIdDataMap().get(existingResistorId).destroy();
-    $(existingResistorElement).remove();
+    removeComponent.call($(existingResistorElement));
 }
 
 function createLeftAndRightResistors(existingResistorElement, leftResistorId, rightResistorId) {

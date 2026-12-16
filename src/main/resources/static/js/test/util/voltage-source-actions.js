@@ -1,6 +1,7 @@
 import { waitUntil } from './dom-util.js';
 import { triggerAndSelectMenuItem } from './context-menu-actions.js';
 import { enterValuesAndSave } from './input-popup-actions.js';
+import { removeComponentContainer } from '../../components/component.js';
 
 let counter = 1;
 
@@ -17,7 +18,10 @@ export async function createVoltageSource(voltage) {
 }
 
 export async function removeVoltageSource() {
-    $(`#${getCreatedVoltageSourceId()}`).remove();
+    if ($(`#${getCreatedVoltageSourceId()}`).length === 0) {
+        return;
+    }
+    removeComponentContainer.call($(`#${getCreatedVoltageSourceId()}`));
     console.log('waiting for voltage source to be removed');
     await waitUntil(() => !$(`#${getCreatedVoltageSourceId()}`).is(":visible"));
 }

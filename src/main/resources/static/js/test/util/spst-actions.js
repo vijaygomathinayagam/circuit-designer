@@ -38,7 +38,7 @@ export async function selectSPSTState(componentSelector, stateToSelect) {
 }
 
 export function getSelectedSPSTState(componentSelector) {
-    return $(`${componentSelector} input[type="radio"]`).eq(0).is(':checked') ? 1 : 2;
+    return $(`${componentSelector} input[type="radio"]`).eq(0).is(':checked');
 }
 
 export function getCreatedSPSTId() {

@@ -10,12 +10,14 @@ import {
 import { createResistor, getCreatedResistanceId } from './util/resistor-actions.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { openInfoPopup, closeInfoPopup } from './util/input-popup-actions.js';
+import { removeCircuitControls } from './util/circuit-controls.js';
 
 // Jasmine test suite
 describe("Parallel connections tests", function () {
 
     beforeEach(async function() {
         removeVoltageSource();
+        removeCircuitControls();
     });
 
     it("should not allow user to add parallel connection inside a battery if a connection already exists",
