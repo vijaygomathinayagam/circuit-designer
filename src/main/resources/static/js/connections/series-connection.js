@@ -5,6 +5,9 @@ import { addLED } from '../components/led.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
 import { removeComponentContainer } from '../components/component.js';
 import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
+import { ElectronicElement } from '../components/electronic-element.js';
+
+const { interval } = rxjs;
 
 let counter = 1;
 
@@ -25,9 +28,12 @@ export function addSeriesConnectionContainer() {
     return $seriesConnectionContainer;
 }
 
-class SeriesConnection {
+class SeriesConnection extends ElectronicElement {
     constructor(elementId) {
+        super();
         this.elementId = elementId;
+        this.checkConnectionSubscription = interval(100)
+            .subscribe(() => { this.checkConnection(); });
     }
 
     getFixedVoltageDrop() {
@@ -45,18 +51,8 @@ class SeriesConnection {
         return totalVoltageDrop - this.getFixedVoltageDrop();
     }
 
-    checkIfRequiredVoltageAvailable() {
-        const availableVoltage = convertPixelToVoltage($(`#${this.elementId}`).closest('.battery-container').width());
-        if (availableVoltage >= this.getFixedVoltageDrop()) {
-            this.closeConnection();
-        }
-    }
-
     openConnection() {
         $(`#${this.elementId}`).css('display', 'none');
-        this.checkForAvailableVoltageIntervalId = setInterval(() => {
-            this.checkIfRequiredVoltageAvailable();
-        }, 100);
         $(`#${this.elementId} > .component`).each((index, element) => {
             const componentId = $(element).attr('id');
             getIdDataMap().get(componentId).setIsIncluded(false);
@@ -96,8 +92,21 @@ class SeriesConnection {
         };
     }
 
-    destroy() {
+    checkConnection() {
+        if ($(`#${this.elementId} > .component`)
+                .toArray()
+                .map(element => $(element).attr('id'))
+                .every(componentId => getIdDataMap().get(componentId).isIncluded)) {
+            this.setIsIncluded(true);
+            this.closeConnection();
+        } else {
+            this.setIsIncluded(false);
+            this.openConnection();
+        }
+    }
 
+    destroy() {
+        this.checkConnectionSubscription.unsubscribe();
     }
 }
 

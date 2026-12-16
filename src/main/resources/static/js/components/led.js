@@ -1,9 +1,8 @@
 import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
-import { removeComponent } from './component.js';
+import { Component, getCommonMenuItems, removeComponent } from './component.js';
 import { convertVoltageToPixel } from '../data/voltage-pixel-converter.js';
-import { encloseComponentInSPDT } from './spdt.js';
 const { Subject } = rxjs;
 
 let counter = 1;
@@ -29,19 +28,19 @@ export function addLED() {
         const l = new LED(elementId, forwardBias, o['max current']);
         getIdDataMap().set(elementId, l);
         $(containerDom).append($ledDom);
-        generateMenu(getMenuItems(), `#${elementId}`, true);
+        generateMenu($.extend(getMenuItems(), getCommonMenuItems()), `#${elementId}`, true);
     });
 }
 
-class LED {
+class LED extends Component {
     constructor(elementId, forwardBias, maxCurrent) {
+        super();
         this.elementId = elementId;
         this.forwardBias = Number(forwardBias);
         this.maxCurrent = Number(maxCurrent);
         this.intervalId = setInterval(() => { this.checkOperation() }, 100);
         this.editForwardBiasEvent = new Subject();
         this.editForwardBiasEvent.subscribe((o) => { this.updateDom(o); });
-        this.isIncluded = true;
     }
 
     setForwardBias(newForwardBias) {
@@ -90,24 +89,23 @@ class LED {
 
     checkAvailableVoltage() {
         const parentSeriesConnectionId = $(`#${this.elementId}`).closest('.series-connection-container').attr('id');
+        if (!getIdDataMap().get(parentSeriesConnectionId).isIncluded) {
+            return;
+        }
         const seriesConnectionVoltage = getIdDataMap().get(parentSeriesConnectionId).getVoltage();
         if (seriesConnectionVoltage < 0) {
-            getIdDataMap().get(parentSeriesConnectionId).openConnection();
+            this.setIsIncluded(false);
         } else {
-            getIdDataMap().get(parentSeriesConnectionId).closeConnection();
+            this.setIsIncluded(true);
         }
-    }
-
-    setIsIncluded(isIncluded) {
-        this.isIncluded = isIncluded;
     }
 
     checkOperation() {
         if (this.isIncluded) {
             this.checkCurrent();
             this.checkBrightness();
-            this.checkAvailableVoltage();
         }
+        this.checkAvailableVoltage();
     }
 
     updateDom(newForwardBias) {
@@ -144,7 +142,6 @@ function getMenuItems() {
     return {
         'item0': { name: "edit variables", callback: editVariables },
         'item1': { name: 'show 4 variables', callback: showLEDData },
-        'item2': { name: 'remove', callback: removeComponent },
-        'item3': { name: 'enclose in spdt switch', callback: encloseComponentInSPDT }
+        'item2': { name: 'remove', callback: removeComponent }
     };
 }

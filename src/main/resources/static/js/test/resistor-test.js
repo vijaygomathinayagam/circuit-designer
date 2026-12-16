@@ -1,4 +1,3 @@
-import * as commonTest from './common.js';
 import { waitUntil, waitForMilliSeconds } from './util/dom-util.js';
 import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } from './util/voltage-source-actions.js';
 import { createResistor, getCreatedResistanceId } from './util/resistor-actions.js';

@@ -1,4 +1,3 @@
-import { waitUntil } from './util/dom-util.js';
 import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } from './util/voltage-source-actions.js';
 import { createSeriesConnection, getCreatedSeriesConnectionId } from './util/series-connection-actions.js';
 import { triggerMenu, triggerAndSelectMenuItem } from './util/context-menu-actions.js';
@@ -11,7 +10,6 @@ import {
 import { createResistor, getCreatedResistanceId } from './util/resistor-actions.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { openInfoPopup, closeInfoPopup } from './util/input-popup-actions.js';
-import * as commonTest from './common.js';
 
 // Jasmine test suite
 describe("Parallel connections tests", function () {

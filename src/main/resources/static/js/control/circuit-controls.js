@@ -1,49 +1,51 @@
 const componentTypeCounterMap = new Map();
-const COMPONENT_TYPE_SPDT = 'spdt';
+const COMPONENT_TYPE_SPST = 'spst';
 const { Subject } = rxjs;
 
-export function addControlForSPDT(componentElement) {
+export function addControlForSPST(componentElement) {
     const circuitControlsContainerId = addControlsContainerIfNotExists(componentElement);
-    const spdtCounter = getCounter(COMPONENT_TYPE_SPDT);
-    const $spdtControlElement = $('<div>', {
-        id: `spdt-control-${spdtCounter}`,
+    const spstCounter = getCounter(COMPONENT_TYPE_SPST);
+    const $spstControlElement = $('<div>', {
+        id: `spst-control-${spstCounter}`,
         class: 'control'
     });
     const $labelElement = $('<label>', {
         class: 'grid-item'
-    }).text(`SPDT ${spdtCounter}`);
-    $spdtControlElement.append($labelElement);
-    const $state1LabelElement = $('<label>').text('state 1');
-    const $state2LabelElement = $('<label>').text('state 2');
+    }).text(`SPST ${spstCounter}`);
+    $spstControlElement.append($labelElement);
+    const $onLabelElement = $('<label>').text('on');
+    const $offLabelElement = $('<label>').text('off');
     const $stateContainer = $('<div>', {
         class: 'grid-item'
     }).css({
         display: 'grid',
         gridTemplateColumns: '1fr 1fr'
     });
-    const $state1Radio = $('<input>', {
+    const $onRadio = $('<input>', {
         type: 'radio',
-        name: `state-${spdtCounter}`,
+        name: `state-${spstCounter}`,
+        value: 'on',
         checked: true
     });
-    const $state2Radio = $('<input>', {
+    const $offRadio = $('<input>', {
         type: 'radio',
-        name: `state-${spdtCounter}`
+        value: 'off',
+        name: `state-${spstCounter}`
     });
-    $state1LabelElement.append($state1Radio);
-    $state2LabelElement.append($state2Radio);
-    $stateContainer.append($state1LabelElement).append($state2LabelElement);
-    $spdtControlElement.append($stateContainer);
-    $(`#${circuitControlsContainerId}`).append($spdtControlElement);
+    $onLabelElement.append($onRadio);
+    $offLabelElement.append($offRadio);
+    $stateContainer.append($onLabelElement).append($offLabelElement);
+    $spstControlElement.append($stateContainer);
+    $(`#${circuitControlsContainerId}`).append($spstControlElement);
     const changeSubject = new Subject();
     const actions = {
-        selectState1: () => { $state1Radio.prop('checked', true).trigger('change'); },
-        selectState2: () => { $state2Radio.prop('checked', true).trigger('change'); },
-        getSelectedState: () => $state1Radio.is(':checked') ? 1 : 2,
+        selectOnState: () => { $onRadio.prop('checked', true).trigger('change'); },
+        selectOffState: () => { $offRadio.prop('checked', true).trigger('change'); },
+        getSelectedState: () => $onRadio.is(':checked'),
         changeSubject: changeSubject,
-        elementId: `spdt-control-${spdtCounter}`
+        elementId: `spst-control-${spstCounter}`
     };
-    $state1Radio.add($state2Radio).on('change', function() {
+    $onRadio.add($offRadio).on('change', function() {
         changeSubject.next(actions.getSelectedState())
     });
     return actions;
@@ -65,7 +67,7 @@ function addControlsContainerIfNotExists(componentElement) {
     const circuitControlsId = `${parentVoltageSourceId}-circuit-controls`;
 
     if ($(`#${circuitControlsId}`).is(":visible")) {
-        return;
+        return circuitControlsId;
     }
 
     const $circuitControlsElement = $('<div>', {

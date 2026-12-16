@@ -1,4 +1,6 @@
 import { getIdDataMap } from '../data/component-object-manager.js';
+import { ElectronicElement } from './electronic-element.js';
+import { encloseComponentInSPST } from './spst.js';
 
 export function removeComponent() {
     const $element = $(this);
@@ -13,8 +15,8 @@ export function removePotentiometer() {
     const potentiometerId = elementId.replace('-left', '').replace('-right', '');
     const leftResistorId = getIdDataMap().get(potentiometerId).leftResistorId;
     const rightResistorId = getIdDataMap().get(potentiometerId).rightResistorId;
-    removeComponent.call($(`#${potentiometerId}-left`));
-    removeComponent.call($(`#${potentiometerId}-right`));
+    removeComponent.call($(`#${leftResistorId}`));
+    removeComponent.call($(`#${rightResistorId}`));
     removeComponent.call($(`#${potentiometerId}`));
 }
 
@@ -34,4 +36,17 @@ export function removeComponentContainer() {
         removeComponent.call(element);
     });
     removeComponent.call(this);
+}
+
+export class Component extends ElectronicElement {
+    constructor() {
+        super();   
+    }
+}
+
+export function getCommonMenuItems() {
+    return {
+        'commonItem1': { name: 'enclose it in a switch', items: {
+            'spst': { name: 'SPST', callback: encloseComponentInSPST }
+    }}};
 }

@@ -16,16 +16,16 @@ export function convertToPotentiometer() {
     const $containerElement = $(this).parent();
     deleteExistingResistor(this);
     const elementId = `potentiometer-${potentiometerCounter}`;
-    const p = new Potentiometer(elementId, leftResistorId, rightResistorId);
+    const p = new Potentiometer(elementId);
     getIdDataMap().set(elementId, p);
     addWiper($containerElement, elementId, leftResistorId, rightResistorId);
 }
 
 class Potentiometer {
-    constructor(elementId, leftResistorId, rightResistorId) {
+    constructor(elementId) {
         this.elementId = elementId;
-        this.leftResistorId = leftResistorId;
-        this.rightResistorId = rightResistorId;
+        this.leftResistorId = `${elementId}-left`;
+        this.rightResistorId = `${elementId}-right`;
     }
 
     setSplit(percent) {

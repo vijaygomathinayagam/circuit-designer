@@ -16,3 +16,5 @@ consider wiper to be placed below the voltage source
 remove setInterval everywhere, only react to changes
 skip display:none while resistance calculation
 get component name while component creation
+parallel connection checking whether a series connection is included
+clean up switch
