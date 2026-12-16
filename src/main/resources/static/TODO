@@ -18,3 +18,5 @@ skip display:none while resistance calculation
 get component name while component creation
 parallel connection checking whether a series connection is included
 clean up switch
+remove unwanted $ wrapping
+implement SPST for all elements

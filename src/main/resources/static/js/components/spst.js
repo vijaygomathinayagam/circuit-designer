@@ -8,16 +8,16 @@ export function encloseComponentInSPST() {
     showInputDialog('Enclose it in SPST', {
         'state': 1
     }, function(o) {
-        const childElementId = $(childElement).attr('id');
+        const componentContainerElementId = $(childElement).closest('.component-container').attr('id');
         const actions = addControlForSPST(childElement);
         const s = new SPST(
             actions.elementId,
-            childElementId,
+            componentContainerElementId,
             actions.changeSubject,
             Boolean(Number(o['state']))
         );
         getIdDataMap().set(actions.elementId, s);
-        getIdDataMap().get(childElementId).addSwitch(SWITCH_TYPES.SPST, s);
+        getIdDataMap().get(componentContainerElementId).addSwitch(SWITCH_TYPES.SPST, s);
         if (Boolean(Number(o['state']))) {
             actions.selectOnState();
         } else {
@@ -27,9 +27,9 @@ export function encloseComponentInSPST() {
 }
 
 class SPST {
-    constructor(elementId, childElementId, changeSubject, state) {
+    constructor(elementId, componentContainerElementId, changeSubject, state) {
         this.elementId = elementId;
-        this.childElementId = childElementId;
+        this.componentContainerElementId = componentContainerElementId;
         this.stateChangeSubscription = changeSubject
             .subscribe((newState) => { this.OnStateChange(newState); });
         this.state = state;
@@ -37,7 +37,7 @@ class SPST {
 
     OnStateChange(newState) {
         this.state = newState;
-        getIdDataMap().get(this.childElementId).switchStateChanged();
+        getIdDataMap().get(this.componentContainerElementId).switchStateChanged();
     }
 
     isSwitchedOn() {

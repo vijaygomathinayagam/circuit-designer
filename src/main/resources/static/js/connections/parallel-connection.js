@@ -3,7 +3,7 @@ import { getIdDataMap, showFourVariables } from '../data/component-object-manage
 import { addSeriesConnectionContainer } from './series-connection.js';
 import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 import { removeComponentContainer } from '../components/component.js';
-import { ElectronicElement } from '../components/electronic-element.js';
+import { Connection } from './connection.js';
 
 const { interval } = rxjs;
 let counter = 1;
@@ -48,7 +48,7 @@ export function encloseItInParallelConnection() {
     }
 }
 
-class ParallelConnection extends ElectronicElement {
+class ParallelConnection extends Connection {
     constructor(elementId) {
         super();
         this.elementId = elementId;
@@ -79,10 +79,18 @@ class ParallelConnection extends ElectronicElement {
 
     openConnection() {
         $(`#${this.elementId}`).css('display', 'none');
+        $(`#${this.elementId} > .series-connection-container`).each((index, element) => {
+            const childSeriesConnectionContainerId = $(element).attr('id');
+            getIdDataMap().get(childSeriesConnectionContainerId).openConnection();
+        });
     }
 
     closeConnection() {
         $(`#${this.elementId}`).css('display', 'flex');
+        $(`#${this.elementId} > .series-connection-container`).each((index, element) => {
+            const childSeriesConnectionContainerId = $(element).attr('id');
+            getIdDataMap().get(childSeriesConnectionContainerId).switchStateChanged();
+        });
     }
 
     checkConnection() {
@@ -91,7 +99,7 @@ class ParallelConnection extends ElectronicElement {
                 .map(element => $(element).attr('id'))
                 .some(componentId => getIdDataMap().get(componentId).isIncluded)) {
             this.setIsIncluded(true);
-            this.closeConnection();
+            this.switchStateChanged();
         } else {
             this.setIsIncluded(false);
             this.openConnection();

@@ -5,10 +5,9 @@ import { addLED } from '../components/led.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
 import { removeComponentContainer } from '../components/component.js';
 import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
-import { ElectronicElement } from '../components/electronic-element.js';
+import { Connection } from './connection.js';
 
 const { interval } = rxjs;
-
 let counter = 1;
 
 export function addSeriesConnectionContainer() {
@@ -28,12 +27,13 @@ export function addSeriesConnectionContainer() {
     return $seriesConnectionContainer;
 }
 
-class SeriesConnection extends ElectronicElement {
+class SeriesConnection extends Connection {
     constructor(elementId) {
         super();
         this.elementId = elementId;
-        this.checkConnectionSubscription = interval(100)
-            .subscribe(() => { this.checkConnection(); });
+        this.hasVoltageForFixedVoltageDrop = true;
+        this.checkAvailableVoltageForFixedVoltageDropSubscription = interval(100)
+            .subscribe(() => { this.checkAvailableVoltageForFixedVoltageDrop(); });
     }
 
     getFixedVoltageDrop() {
@@ -53,17 +53,19 @@ class SeriesConnection extends ElectronicElement {
 
     openConnection() {
         $(`#${this.elementId}`).css('display', 'none');
-        $(`#${this.elementId} > .component`).each((index, element) => {
-            const componentId = $(element).attr('id');
-            getIdDataMap().get(componentId).setIsIncluded(false);
+        this.setIsIncluded(false);
+        $(`#${this.elementId} > .parallel-connection-container`).each((index, element) => {
+            const childParallelConnectionContainerId = $(element).attr('id');
+            getIdDataMap().get(childParallelConnectionContainerId).openConnection();
         });
     }
 
     closeConnection() {
         $(`#${this.elementId}`).css('display', 'flex');
-        $(`#${this.elementId} > .component`).each((index, element) => {
-            const componentId = $(element).attr('id');
-            getIdDataMap().get(componentId).setIsIncluded(true);
+        this.setIsIncluded(true);
+        $(`#${this.elementId} > .parallel-connection-container > .series-connection-container`).each((index, element) => {
+            const childSeriesConnectionContainerId = $(element).attr('id');
+            getIdDataMap().get(childSeriesConnectionContainerId).switchStateChanged();
         });
     }
 
@@ -92,21 +94,18 @@ class SeriesConnection extends ElectronicElement {
         };
     }
 
-    checkConnection() {
-        if ($(`#${this.elementId} > .component`)
-                .toArray()
-                .map(element => $(element).attr('id'))
-                .every(componentId => getIdDataMap().get(componentId).isIncluded)) {
-            this.setIsIncluded(true);
-            this.closeConnection();
-        } else {
-            this.setIsIncluded(false);
+    checkAvailableVoltageForFixedVoltageDrop() {
+        if (this.getVoltage() < 0) {
+            this.hasVoltageForFixedVoltageDrop = false;
             this.openConnection();
+        } else {
+            this.hasVoltageForFixedVoltageDrop = true;
+            this.switchStateChanged();
         }
     }
 
     destroy() {
-        this.checkConnectionSubscription.unsubscribe();
+        this.checkAvailableVoltageForFixedVoltageDropSubscription.unsubscribe();
     }
 }
 

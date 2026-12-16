@@ -26,15 +26,17 @@ describe("Single pole double throw switch tests", function () {
         await selectSPSTState(`#${getCreatedSPSTId()}`, false);
         // waiting for 200 milliseconds for circuit updation
         await waitForMilliSeconds(200);
-        expect(getIdDataMap().get(getCreatedResistanceId()).isIncluded).toBeFalse();
-        expect(getIdDataMap().get(getCreatedLEDId()).isIncluded).toBeFalse();
+        expect(getIdDataMap().get(getCreatedSeriesConnectionId()).isIncluded).toBeFalse();
+        expect(getIdDataMap().get(getCreatedResistanceId()).isIncluded()).toBeFalse();
+        expect(getIdDataMap().get(getCreatedLEDId()).isIncluded()).toBeFalse();
         expect($(`#${getCreatedSeriesConnectionId()}`).css('display')).toBe('none');
         // if selected state is off component display css should be none
         await selectSPSTState(`#${getCreatedSPSTId()}`, true);
         // waiting for 200 milliseconds for circuit updation
         await waitForMilliSeconds(200);
-        expect(getIdDataMap().get(getCreatedResistanceId()).isIncluded).toBeTrue();
-        expect(getIdDataMap().get(getCreatedLEDId()).isIncluded).toBeTrue();
+        expect(getIdDataMap().get(getCreatedSeriesConnectionId()).isIncluded).toBeTrue();
+        expect(getIdDataMap().get(getCreatedResistanceId()).isIncluded()).toBeTrue();
+        expect(getIdDataMap().get(getCreatedLEDId()).isIncluded()).toBeTrue();
         expect($(`#${getCreatedSeriesConnectionId()}`).css('display')).toBe('flex');
     });
 });

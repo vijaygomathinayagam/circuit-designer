@@ -1,8 +1,9 @@
 import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
-import { Component, getCommonMenuItems, removeComponent } from './component.js';
+import { Component, removeComponent } from './component.js';
 import { convertVoltageToPixel } from '../data/voltage-pixel-converter.js';
+import { getCommonMenuItems } from './electronic-element.js';
 const { Subject } = rxjs;
 
 let counter = 1;
@@ -87,25 +88,11 @@ class LED extends Component {
         }
     }
 
-    checkAvailableVoltage() {
-        const parentSeriesConnectionId = $(`#${this.elementId}`).closest('.series-connection-container').attr('id');
-        if (!getIdDataMap().get(parentSeriesConnectionId).isIncluded) {
-            return;
-        }
-        const seriesConnectionVoltage = getIdDataMap().get(parentSeriesConnectionId).getVoltage();
-        if (seriesConnectionVoltage < 0) {
-            this.setIsIncluded(false);
-        } else {
-            this.setIsIncluded(true);
-        }
-    }
-
     checkOperation() {
         if (this.isIncluded) {
             this.checkCurrent();
             this.checkBrightness();
         }
-        this.checkAvailableVoltage();
     }
 
     updateDom(newForwardBias) {

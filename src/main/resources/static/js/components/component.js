@@ -1,6 +1,5 @@
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { ElectronicElement } from './electronic-element.js';
-import { encloseComponentInSPST } from './spst.js';
 
 export function removeComponent() {
     const $element = $(this);
@@ -42,11 +41,10 @@ export class Component extends ElectronicElement {
     constructor() {
         super();   
     }
-}
 
-export function getCommonMenuItems() {
-    return {
-        'commonItem1': { name: 'enclose it in a switch', items: {
-            'spst': { name: 'SPST', callback: encloseComponentInSPST }
-    }}};
+    isIncluded() {
+        const componentContainerElementId = $(`#${this.elementId}`)
+            .closest('.component-container').attr('id');
+        return getIdDataMap().get(componentContainerElementId).isIncluded;
+    }
 }
