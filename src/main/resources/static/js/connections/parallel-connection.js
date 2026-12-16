@@ -3,7 +3,9 @@ import { getIdDataMap, showFourVariables } from '../data/component-object-manage
 import { addSeriesConnectionContainer } from './series-connection.js';
 import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 import { removeComponentContainer } from '../components/component.js';
+import { Connection } from './connection.js';
 
+const { interval } = rxjs;
 let counter = 1;
 
 export function addParallelConnectionContainer() {
@@ -46,9 +48,11 @@ export function encloseItInParallelConnection() {
     }
 }
 
-class ParallelConnection {
+class ParallelConnection extends Connection {
     constructor(elementId) {
+        super();
         this.elementId = elementId;
+        this.checkConnectionSubscription = interval(100).subscribe(() => { this.checkConnection(); });
     }
 
     getVoltage() {
@@ -73,7 +77,51 @@ class ParallelConnection {
         };
     }
 
+    openConnection() {
+        $(`#${this.elementId}`).css('display', 'none');
+        $(`#${this.elementId} > .series-connection-container`).each((index, element) => {
+            const childSeriesConnectionContainerId = $(element).attr('id');
+            getIdDataMap().get(childSeriesConnectionContainerId).openConnection();
+        });
+        // open its parent series connection only if it is not already opened
+        // as series connection open connection calls this method, it would result in stackoverflow
+        // if following check is not done
+        if ($(`#${this.elementId}`).parent('.series-connection-container').length === 0) {
+            return;
+        }
+        const parentSeriesConnectionContainerId = $(`#${this.elementId}`).parent('.series-connection-container').attr('id');
+        if (getIdDataMap().get(parentSeriesConnectionContainerId).isIncluded) {
+            getIdDataMap().get(parentSeriesConnectionContainerId).openConnection();
+        }
+    }
+
+    closeConnection() {
+        $(`#${this.elementId}`).css('display', 'flex');
+        $(`#${this.elementId} > .series-connection-container`).each((index, element) => {
+            const childSeriesConnectionContainerId = $(element).attr('id');
+            getIdDataMap().get(childSeriesConnectionContainerId).switchStateChanged();
+        });
+    }
+
+    checkConnection() {
+        // if no series connection is added inside, no need to open
+        if ($(`#${this.elementId} > .series-connection-container`).length === 0) {
+            return;
+        }
+        if ($(`#${this.elementId} > .series-connection-container`)
+                .toArray()
+                .map(element => $(element).attr('id'))
+                .some(componentId => getIdDataMap().get(componentId).isIncluded)) {
+            this.setIsIncluded(true);
+            this.switchStateChanged();
+        } else {
+            this.setIsIncluded(false);
+            this.openConnection();
+        }
+    }
+
     destroy() {
+        this.checkConnectionSubscription.unsubscribe();
     }
 }
 

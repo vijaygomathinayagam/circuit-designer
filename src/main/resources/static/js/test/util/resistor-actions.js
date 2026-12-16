@@ -15,6 +15,7 @@ export async function createResistor(selector, resistance, tolerance, maxPowerDi
     counter++;
 
     // wait until voltage source is visible
+    console.log('waiting for created resistor to appear');
     await waitUntil(() => $(`#${getCreatedResistanceId()}`).is(":visible"));
     expect($(`#${getCreatedResistanceId()}`).is(":visible")).toBeTrue();
     console.log(`#${getCreatedResistanceId()} created`);

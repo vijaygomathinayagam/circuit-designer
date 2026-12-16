@@ -4,6 +4,7 @@ import { addSeriesConnectionContainer } from '../connections/series-connection.j
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { convertVoltageToPixel } from '../data/voltage-pixel-converter.js';
 import { addParallelConnectionContainer } from '../connections/parallel-connection.js';
+import { ElectronicElement } from './electronic-element.js';
 
 let counter = 1;
 
@@ -44,8 +45,9 @@ function editVoltage() {
     );
 }
 
-class VoltageSource {
+class VoltageSource extends ElectronicElement {
     constructor(voltage, elementId) {
+        super();
         this.voltage = voltage;
         this.elementId = elementId;
     }

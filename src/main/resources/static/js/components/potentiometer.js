@@ -2,7 +2,7 @@ import { addResistorWithVariables } from './resistor.js';
 import { showInputDialog } from '../utils/pop-up.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
 import { generateMenu } from '../utils/context-menu.js';
-import { removePotentiometer } from './component.js';
+import { removeComponent, removePotentiometer } from './component.js';
 import { encloseItInParallelConnection } from '../connections/parallel-connection.js';
 
 let counter = 1;
@@ -16,16 +16,16 @@ export function convertToPotentiometer() {
     const $containerElement = $(this).parent();
     deleteExistingResistor(this);
     const elementId = `potentiometer-${potentiometerCounter}`;
-    const p = new Potentiometer(elementId, leftResistorId, rightResistorId);
+    const p = new Potentiometer(elementId);
     getIdDataMap().set(elementId, p);
     addWiper($containerElement, elementId, leftResistorId, rightResistorId);
 }
 
 class Potentiometer {
-    constructor(elementId, leftResistorId, rightResistorId) {
+    constructor(elementId) {
         this.elementId = elementId;
-        this.leftResistorId = leftResistorId;
-        this.rightResistorId = rightResistorId;
+        this.leftResistorId = `${elementId}-left`;
+        this.rightResistorId = `${elementId}-right`;
     }
 
     setSplit(percent) {
@@ -63,9 +63,7 @@ class Potentiometer {
 }
 
 function deleteExistingResistor(existingResistorElement) {
-    const existingResistorId =  $(existingResistorElement).attr('id');
-    getIdDataMap().get(existingResistorId).destroy();
-    $(existingResistorElement).remove();
+    removeComponent.call($(existingResistorElement));
 }
 
 function createLeftAndRightResistors(existingResistorElement, leftResistorId, rightResistorId) {

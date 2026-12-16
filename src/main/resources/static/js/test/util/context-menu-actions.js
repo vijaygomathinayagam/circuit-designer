@@ -27,7 +27,8 @@ export async function triggerAndSelectMenuItem(selector, menuItemName, subMenuIt
         getMenuItemInOpenedContextMenu(menuItemName).trigger('mouseenter');
         console.log(`context menu item ${menuItemName} hovered`);
         console.log(`waiting for sub menu: ${subMenuItemName} to appear`);
-        await waitUntil(() => getMenuItemInOpenedContextMenu(menuItemName).children('.context-menu-list'));
+        await waitUntil(() => getMenuItemInOpenedContextMenu(menuItemName).children('.context-menu-list').is(':visible'));
+        await waitUntil(() =>getMenuItemInOpenedContextMenu(menuItemName).find(`span:contains("${subMenuItemName}")`).is(':visible'));
         getMenuItemInOpenedContextMenu(menuItemName).find(`span:contains("${subMenuItemName}")`).trigger("mouseup");
         console.log(`context sub menu item ${subMenuItemName} clicked`);
     } else {

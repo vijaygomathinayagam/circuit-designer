@@ -1,4 +1,3 @@
-import * as commonTest from './common.js';
 import { waitUntil, waitForMilliSeconds } from './util/dom-util.js';
 import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } from './util/voltage-source-actions.js';
 import { createResistor, getCreatedResistanceId } from './util/resistor-actions.js';
@@ -10,11 +9,12 @@ import {
     getCreatedPotentiometerId,
     editVariablesForPotentiometer } from './util/potentiometer-actions.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
-import { enterValuesAndSave } from './util/input-popup-actions.js';
+import { removeCircuitControls } from './util/circuit-controls.js';
 
 describe("Resistor tests", function () {
     beforeEach(async function() {
         removeVoltageSource();
+        removeCircuitControls();
     });
 
     it("resistor should display 'convert to rheostat' option but not rheostat", async function() {

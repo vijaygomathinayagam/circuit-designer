@@ -1,4 +1,6 @@
 import { getIdDataMap } from '../data/component-object-manager.js';
+import { SWITCH_TYPES } from '../enums/switch-types.js';
+import { ElectronicElement } from './electronic-element.js';
 
 export function removeComponent() {
     const $element = $(this);
@@ -13,9 +15,28 @@ export function removePotentiometer() {
     const potentiometerId = elementId.replace('-left', '').replace('-right', '');
     const leftResistorId = getIdDataMap().get(potentiometerId).leftResistorId;
     const rightResistorId = getIdDataMap().get(potentiometerId).rightResistorId;
-    removeComponent.call($(`#${potentiometerId}-left`));
-    removeComponent.call($(`#${potentiometerId}-right`));
+    removeComponent.call($(`#${leftResistorId}`));
+    removeComponent.call($(`#${rightResistorId}`));
     removeComponent.call($(`#${potentiometerId}`));
+}
+
+function removeAddedSwitches() {
+    const containerElementId = $(this).attr('id');
+    for (const [key, value] of getIdDataMap().get(containerElementId).addedSwitches) {
+        if (key === SWITCH_TYPES.SPDT) {
+            value.forEach(switchObject => { 
+                switchObject.destroy();
+                $(`#${switchObject.elementId}`).remove();
+            });
+        } else if (key === SWITCH_TYPES.SPDT_XOR) {
+            value.forEach(([ switchObject1, switchObject2])  => { 
+                switchObject1.destroy();
+                switchObject2.destroy();
+                $(`#${switchObject1.elementId}`).remove();
+                $(`#${switchObject2.elementId}`).remove();
+            });
+        }
+    }
 }
 
 export function removeComponentContainer() {
@@ -33,5 +54,18 @@ export function removeComponentContainer() {
     $componentContainerElement.children('.component').each((index, element) => {
         removeComponent.call(element);
     });
+    removeAddedSwitches.call(this);
     removeComponent.call(this);
+}
+
+export class Component extends ElectronicElement {
+    constructor() {
+        super();   
+    }
+
+    isIncluded() {
+        const componentContainerElementId = $(`#${this.elementId}`)
+            .closest('.component-container').attr('id');
+        return getIdDataMap().get(componentContainerElementId).isIncluded;
+    }
 }

@@ -1,7 +1,7 @@
 import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
-import { removeComponent } from './component.js';
+import { removeComponent, Component } from './component.js';
 import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 import { encloseItInParallelConnection } from '../connections/parallel-connection.js';
 import { convertToRheostat } from './rheostat.js';
@@ -42,8 +42,9 @@ export function addResistor() {
     });
 }
 
-class Resistor {
+class Resistor extends Component {
     constructor(resistance, maxPowerDissipation, tolerance, elementId) {
+        super();
         this.resistance = Number(resistance);
         this.maxPowerDissipation = Number(maxPowerDissipation);
         this.tolerance = Number(tolerance);
@@ -51,7 +52,6 @@ class Resistor {
         this.intervalId = setInterval(() => { this.checkOperation() }, 1000);
         this.editResistanceEvent = new Subject();
         this.editResistanceEvent.subscribe((o) => { this.updateDom(o); });
-        this.isIncluded = true;
     }
 
     setResistance(newResistance) {
@@ -83,10 +83,6 @@ class Resistor {
     getResistance() {
         // always considering the minimum resistance
         return this.resistance * ((100 - this.tolerance) / 100);
-    }
-
-    setIsIncluded(isIncluded) {
-        this.isIncluded = isIncluded;
     }
 
     checkOperation() {
