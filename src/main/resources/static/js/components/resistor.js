@@ -22,7 +22,7 @@ export function addResistorWithVariables(elementId, resistance, tolerance, maxPo
         class: 'name-display'
     }).text(`${resistance} Ω`);
     $resistorDom.append($nameDisplayDom);
-    $resistorDom.css('--resistor-flex-grow', resistance);
+    $resistorDom.css('--resistor-flex-grow', resistance * ((100 - tolerance) / 100));
     const r = new Resistor(resistance, maxPowerDissipation, tolerance, elementId);
     getIdDataMap().set(elementId, r);
     $(this).append($resistorDom);
