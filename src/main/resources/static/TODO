@@ -1,6 +1,5 @@
 circuit efficiency
 universal change subject and listener
-voltage clamping, also handle automatic open connection of parent of parallel connection
 if parallel connection has one series connection and there are no components in that series connection, delete parallel connection
 update parallel connection width properly
 tolerance handling
@@ -17,3 +16,4 @@ clean up switch
 remove unwanted $ wrapping
 implement SPST for all elements
 opening a parallel connection should also open its parent series connection
+fixed led brightness in clamped series connection

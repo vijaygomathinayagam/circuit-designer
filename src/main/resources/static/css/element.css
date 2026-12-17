@@ -13,6 +13,7 @@
     background: #fff;
     margin: 0 10px;
     width: var(--battery-container-width);
+    display: flex;
 }
 
 /* Positive terminal */
@@ -96,8 +97,12 @@
 
 .series-connection-container {
     position: relative;
-    --series-connection-width: 100%;
+    --series-connection-flex-grow: 1;
+    --series-connection-width: auto;
+    --series-connection-flex-basis: 0;
     width: var(--series-connection-width);
+    flex-grow: var(--series-connection-flex-grow);
+    flex-basis: var(--series-connection-flex-basis);
 }
 
 .series-connection-container, .parallel-connection-container {
@@ -116,10 +121,12 @@
 }
 
 .parallel-connection-container {
-    --parallel-connection-width: 100%;
+    --parallel-connection-flex-grow: 1;
+    --parallel-connection-flex-basis: 0;
     flex-direction: column;
     background-color: aqua;
-    width: var(--parallel-connection-width);
+    flex-grow: var(--parallel-connection-flex-grow);
+    flex-basis: var(--parallel-connection-flex-basis);
 }
 
 .parallel-connection-container > .series-connection-container {

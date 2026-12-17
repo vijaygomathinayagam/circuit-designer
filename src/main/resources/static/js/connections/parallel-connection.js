@@ -137,9 +137,11 @@ class ParallelConnection extends Connection {
             }
         });
         if (this.isVoltageClamped) {
-            $(`#${this.elementId}`).css('--parallel-connection-width', `${clampedWidth}px`);
+            $(`#${this.elementId}`).css('--parallel-connection-flex-basis', `${clampedWidth}px`);
+            $(`#${this.elementId}`).css('--parallel-connection-flex-grow', 0);
         } else {
-            $(`#${this.elementId}`).css('--parallel-connection-width', '100%');
+            $(`#${this.elementId}`).css('--parallel-connection-flex-basis', 0);
+            $(`#${this.elementId}`).css('--parallel-connection-flex-grow', this.getResistance() || 1);
         }
     }
 

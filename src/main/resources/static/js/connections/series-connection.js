@@ -119,9 +119,24 @@ class SeriesConnection extends Connection {
                 .toArray()
                 .map(element => $(element).width())
                 .reduce((acc, c) => acc + c, 0);
-            $(`#${this.elementId}`).css('--series-connection-width', `${childrenComponentWidth}px`);
+
+            $(`#${this.elementId}`).css('--series-connection-flex-grow', 0);
+
+            if ($(`#${this.elementId}`).parent().hasClass('battery-container')) {
+                $(`#${this.elementId}`).css('--series-connection-width', 'auto');
+                $(`#${this.elementId}`).css('--series-connection-flex-basis', `${childrenComponentWidth}px`);
+            } else {
+                $(`#${this.elementId}`).css('--series-connection-width', `${childrenComponentWidth}px`);
+                $(`#${this.elementId}`).css('--series-connection-flex-basis', 0);
+            }
         } else {
-            $(`#${this.elementId}`).css('--series-connection-width', '100%');
+            $(`#${this.elementId}`).css('--series-connection-width', 'auto');
+            $(`#${this.elementId}`).css('--series-connection-flex-basis', 0);
+            if ($(`#${this.elementId}`).parent().hasClass('battery-container')) {
+                $(`#${this.elementId}`).css('--series-connection-flex-grow', 1);
+            } else {
+                $(`#${this.elementId}`).css('--series-connection-flex-grow', 0);
+            }
         }
     }
 
