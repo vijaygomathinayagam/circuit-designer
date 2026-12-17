@@ -11,6 +11,8 @@ import { createResistor, getCreatedResistanceId } from './util/resistor-actions.
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { openInfoPopup, closeInfoPopup } from './util/input-popup-actions.js';
 import { removeCircuitControls } from './util/circuit-controls.js';
+import { createLED } from './util/led-actions.js';
+import { waitForMilliSeconds } from './util/dom-util.js';
 
 // Jasmine test suite
 describe("Parallel connections tests", function () {
@@ -92,5 +94,26 @@ describe("Parallel connections tests", function () {
                     .is(":visible")).toBeTrue();
         expect($(`#${getCreatedSeriesConnectionId()} > #${getCreatedResistanceId()}`)
                     .is(":visible")).toBeTrue();
+    });
+
+    it("should clamp voltage of whole parallel connection if one of its child series connection has only one diode",
+        async function() {
+        await createVoltageSource(9);
+        await createParallelConnection(`#${getCreatedVoltageSourceId()}`);
+        await createSeriesConnection(`#${getCreatedParallelConnectionId()}`);
+        await createLED(`#${getCreatedSeriesConnectionId()}`, 3.3, .015);
+        // wait for 200 milliseconds for voltage clamping to occur
+        console.log('waiting for voltage clamping to occur');
+        await waitForMilliSeconds(200);
+        expect($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-width')).toBe('330px');
+        expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-width')).toBe('330px');
+        
+        await createResistor(`#${getCreatedSeriesConnectionId()}`, 400, 5, .25);
+        // wait for 200 milliseconds for voltage clamping to disappear
+        console.log('waiting for voltage clamping to disappear');
+        await waitForMilliSeconds(200);
+        expect($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-width')).toBe('100%');
+        expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-width')).toBe('100%');
+
     });
 });

@@ -96,6 +96,8 @@
 
 .series-connection-container {
     position: relative;
+    --series-connection-width: 100%;
+    width: var(--series-connection-width);
 }
 
 .series-connection-container, .parallel-connection-container {
@@ -114,10 +116,10 @@
 }
 
 .parallel-connection-container {
-    --parallel-connection-grow: 0;
+    --parallel-connection-width: 100%;
     flex-direction: column;
     background-color: aqua;
-    flex-grow: var(--parallel-connection-grow);
+    width: var(--parallel-connection-width);
 }
 
 .parallel-connection-container > .series-connection-container {

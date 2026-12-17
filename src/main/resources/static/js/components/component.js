@@ -54,7 +54,9 @@ export function removeComponentContainer() {
     $componentContainerElement.children('.component').each((index, element) => {
         removeComponent.call(element);
     });
-    removeAddedSwitches.call(this);
+    if (!$(this).hasClass('battery-container')) {
+        removeAddedSwitches.call(this);
+    }
     removeComponent.call(this);
 }
 

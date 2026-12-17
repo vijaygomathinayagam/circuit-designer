@@ -53,9 +53,14 @@ class ParallelConnection extends Connection {
         super();
         this.elementId = elementId;
         this.checkConnectionSubscription = interval(100).subscribe(() => { this.checkConnection(); });
+        this.checkIfVoltageClampingOccuredSubscription = interval(100).subscribe(() => { this.checkIfVoltageClampingOccured(); });
+        this.isVoltageClamped = false;
     }
 
     getVoltage() {
+        if (this.isVoltageClamped) {
+            return 0;
+        }
         return convertPixelToVoltage($(`#${this.elementId}`).width());
     }
 
@@ -120,8 +125,27 @@ class ParallelConnection extends Connection {
         }
     }
 
+    checkIfVoltageClampingOccured() {
+        let clampedWidth = 0;
+        this.isVoltageClamped = false;
+        $(`#${this.elementId} > .series-connection-container`).each((index, element) => {
+            const childSeriesConnectionContainerId = $(element).attr('id');
+            const isChildVoltageClamped =  getIdDataMap().get(childSeriesConnectionContainerId).isVoltageClamped
+            this.isVoltageClamped ||= isChildVoltageClamped;
+            if (isChildVoltageClamped) {
+                clampedWidth = Math.max(clampedWidth, $(element).width());
+            }
+        });
+        if (this.isVoltageClamped) {
+            $(`#${this.elementId}`).css('--parallel-connection-width', `${clampedWidth}px`);
+        } else {
+            $(`#${this.elementId}`).css('--parallel-connection-width', '100%');
+        }
+    }
+
     destroy() {
         this.checkConnectionSubscription.unsubscribe();
+        this.checkIfVoltageClampingOccuredSubscription.unsubscribe();
     }
 }
 

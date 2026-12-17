@@ -1,10 +1,6 @@
-battery hot
-current choosing low resistance path
-if one series connection, another should not be allowed, add split component
-voltage scale
 circuit efficiency
 universal change subject and listener
-voltage clamping
+voltage clamping, also handle automatic open connection of parent of parallel connection
 if parallel connection has one series connection and there are no components in that series connection, delete parallel connection
 update parallel connection width properly
 tolerance handling
