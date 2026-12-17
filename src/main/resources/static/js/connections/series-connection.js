@@ -50,7 +50,7 @@ class SeriesConnection extends Connection {
 
     getVoltage() {
         if (this.isVoltageClamped) {
-            return 0;
+            return this.getFixedVoltageDrop();
         }
         const totalVoltageDrop = convertPixelToVoltage($(`#${this.elementId}`).width());
         return totalVoltageDrop - this.getFixedVoltageDrop();
@@ -85,17 +85,14 @@ class SeriesConnection extends Connection {
     }
 
     getFourVariables() {
-        const current = this.getVoltage() / this.getResistance();
-        let fixedVoltageDrop = 0;
-        $(`#${this.elementId} > .fixed-voltage`).each((index, element) => {
-            const fixedVoltageElementId = $(element).attr('id');
-            fixedVoltageDrop += getIdDataMap().get(fixedVoltageElementId).getVoltage();
-        });
+        const current = this.isVoltageClamped ? Infinity : this.getVoltage() / this.getResistance();
+        
         return {
             voltage: this.getVoltage(),
             resistance: this.getResistance(),
             current: current,
-            power: (this.getVoltage() * current) + (fixedVoltageDrop * current)
+            power: this.isVoltageClamped ? Infinity :
+                (this.getVoltage() * current) + (this.getFixedVoltageDrop() * current)
         };
     }
 
