@@ -16,7 +16,7 @@ const MAX_POWER_DISSIPATION = 0.25;
 export function addResistorWithVariables(elementId, resistance, tolerance, maxPowerDissipation) {
     const $resistorDom = $('<div>', {
         id: elementId,
-        class: `resistor component`
+        class: `resistor component variable-voltage-drop`
     });
     const $nameDisplayDom = $('<span>', {
         class: 'name-display'

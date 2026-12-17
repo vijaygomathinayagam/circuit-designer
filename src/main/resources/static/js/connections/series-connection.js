@@ -34,6 +34,9 @@ class SeriesConnection extends Connection {
         this.hasVoltageForFixedVoltageDrop = true;
         this.checkAvailableVoltageForFixedVoltageDropSubscription = interval(100)
             .subscribe(() => { this.checkAvailableVoltageForFixedVoltageDrop(); });
+        this.isVoltageClamped = false;
+        this.checkIfVoltageClampingOccuredSubscription = interval(100)
+            .subscribe(() => { this.checkIfVoltageClampingOccured(); });
     }
 
     getFixedVoltageDrop() {
@@ -46,8 +49,10 @@ class SeriesConnection extends Connection {
     }
 
     getVoltage() {
-        const $parentElement = $(`#${this.elementId}`).closest('.parallel-connection-container, .battery-container');
-        const totalVoltageDrop = convertPixelToVoltage($parentElement.width());
+        if (this.isVoltageClamped) {
+            return 0;
+        }
+        const totalVoltageDrop = convertPixelToVoltage($(`#${this.elementId}`).width());
         return totalVoltageDrop - this.getFixedVoltageDrop();
     }
 
@@ -104,8 +109,25 @@ class SeriesConnection extends Connection {
         }
     }
 
+    checkIfVoltageClampingOccured() {
+        if (!this.isIncluded || $(`#${this.elementId}`).children().length === 0) {
+            return;
+        }
+        this.isVoltageClamped = $(`#${this.elementId} > .variable-voltage-drop`).length === 0;
+        if (this.isVoltageClamped) {
+            const childrenComponentWidth = $(`#${this.elementId}`).children()
+                .toArray()
+                .map(element => $(element).width())
+                .reduce((acc, c) => acc + c, 0);
+            $(`#${this.elementId}`).css('--series-connection-width', `${childrenComponentWidth}px`);
+        } else {
+            $(`#${this.elementId}`).css('--series-connection-width', '100%');
+        }
+    }
+
     destroy() {
         this.checkAvailableVoltageForFixedVoltageDropSubscription.unsubscribe();
+        this.checkIfVoltageClampingOccuredSubscription.unsubscribe();
     }
 }
 

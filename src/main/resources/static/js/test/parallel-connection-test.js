@@ -93,4 +93,8 @@ describe("Parallel connections tests", function () {
         expect($(`#${getCreatedSeriesConnectionId()} > #${getCreatedResistanceId()}`)
                     .is(":visible")).toBeTrue();
     });
+
+    it("should clamp voltage of whole parallel connection if one of its child series connection has only one diode", function() {
+        
+    });
 });
