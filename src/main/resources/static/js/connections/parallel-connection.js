@@ -141,7 +141,9 @@ class ParallelConnection extends Connection {
             $(`#${this.elementId}`).css('--parallel-connection-flex-grow', 0);
         } else {
             $(`#${this.elementId}`).css('--parallel-connection-flex-basis', 0);
-            $(`#${this.elementId}`).css('--parallel-connection-flex-grow', this.getResistance() || 1);
+            $(`#${this.elementId}`).css('--parallel-connection-flex-grow',
+                this.getResistance() || 
+                    ($(`#${this.elementId}`).parent().hasClass('battery-container') ? 1 : 0));
         }
     }
 

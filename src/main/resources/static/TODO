@@ -12,8 +12,8 @@ remove setInterval everywhere, only react to changes
 skip display:none while resistance calculation
 get component name while component creation
 parallel connection checking whether a series connection is included
-clean up switch
 remove unwanted $ wrapping
 implement SPST for all elements
 opening a parallel connection should also open its parent series connection
 parallel connection flex grow should not be 1 if its whole resistance is 0
+clean unused parallel connection(empty or has empty series connections) if its width is 0

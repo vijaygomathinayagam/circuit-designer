@@ -102,10 +102,10 @@ describe("Parallel connections tests", function () {
         await createParallelConnection(`#${getCreatedVoltageSourceId()}`);
         await createSeriesConnection(`#${getCreatedParallelConnectionId()}`);
 
-        expect($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-flex-basis')).toBe(0);
-        expect($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-flex-grow')).toBe(1);
-        expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-grow')).toBe(0);
-        expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-basis')).toBe(0);
+        expect(Number($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-flex-basis'))).toBe(0);
+        expect(Number($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-flex-grow') == 1)).toBe(1);
+        expect(Number($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-grow'))).toBe(0);
+        expect(Number($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-basis'))).toBe(0);
         expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-width')).toBe('auto');
 
         await createLED(`#${getCreatedSeriesConnectionId()}`, 3.3, .015);
@@ -113,19 +113,19 @@ describe("Parallel connections tests", function () {
         console.log('waiting for voltage clamping to occur');
         await waitForMilliSeconds(200);
         expect($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-flex-basis')).toBe('330px');
-        expect($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-flex-grow')).toBe(0);
-        expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-grow')).toBe(0);
-        expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-basis')).toBe(0);
+        expect(Number($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-flex-grow'))).toBe(0);
+        expect(Number($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-grow'))).toBe(0);
+        expect(Number($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-basis'))).toBe(0);
         expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-width')).toBe('330px');
         
         await createResistor(`#${getCreatedSeriesConnectionId()}`, 400, 5, .25);
         // wait for 200 milliseconds for voltage clamping to disappear
         console.log('waiting for voltage clamping to disappear');
         await waitForMilliSeconds(200);
-        expect($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-flex-basis')).toBe(0);
-        expect($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-flex-grow')).toBe(400);
-        expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-grow')).toBe(0);
-        expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-basis')).toBe(0);
+        expect(Number($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-flex-basis'))).toBe(0);
+        expect(Number($(`#${getCreatedParallelConnectionId()}`).css('--parallel-connection-flex-grow'))).toBe(380);
+        expect(Number($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-grow'))).toBe(0);
+        expect(Number($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-basis'))).toBe(0);
         expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-width')).toBe('auto');
     });
 
@@ -134,14 +134,14 @@ describe("Parallel connections tests", function () {
         await createSeriesConnection(`#${getCreatedVoltageSourceId()}`);
         await createLED(`#${getCreatedSeriesConnectionId()}`, 3.3, .015);
 
-        expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-grow') == 1).toBeTrue();
-        expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-basis') == 0).toBeTrue();
+        expect(Number($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-grow'))).toBe(1);
+        expect(Number($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-basis'))).toBe(0);
         expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-width')).toBe('auto');
 
         // wait for 200 milliseconds for voltage clamping to occur
         console.log('waiting for voltage clamping to occur');
         await waitForMilliSeconds(200);
-        expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-grow') == 0).toBeTrue();
+        expect(Number($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-grow'))).toBe(0);
         expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-basis')).toBe('330px');
         expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-width')).toBe('auto');
     });

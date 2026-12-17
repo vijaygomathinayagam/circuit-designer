@@ -108,6 +108,13 @@ class SeriesConnection extends Connection {
 
     checkIfVoltageClampingOccured() {
         if (!this.isIncluded || $(`#${this.elementId}`).children().length === 0) {
+            if ($(`#${this.elementId}`).parent().hasClass('battery-container')) {
+                $(`#${this.elementId}`).css('--series-connection-flex-grow', 1);
+            } else {
+                $(`#${this.elementId}`).css('--series-connection-flex-grow', 0);
+            }
+            $(`#${this.elementId}`).css('--series-connection-width', 'auto');
+            $(`#${this.elementId}`).css('--series-connection-flex-basis', 0);
             return;
         }
         this.isVoltageClamped = $(`#${this.elementId} > .variable-voltage-drop`).length === 0;
