@@ -17,6 +17,18 @@ describe("Resistor tests", function () {
         removeCircuitControls();
     });
 
+    it("should display 'enclose it in a switch' option", async function() {
+        await createVoltageSource(9);
+        await createSeriesConnection(`#${getCreatedVoltageSourceId()}`);
+        await createResistor(`#${getCreatedSeriesConnectionId()}`, 10000, 5, .25);
+        await triggerMenu(`#${getCreatedResistanceId()}`);
+
+        // waiting until menu item appears
+        console.log('waiting until a timeout to see whether menu item appearing');
+        await waitUntil(() => getMenuItemInOpenedContextMenu('enclose it in a switch').is(':visible'));
+        expect(getMenuItemInOpenedContextMenu('enclose it in a switch').is(':visible')).toBeTrue();
+    });
+
     it("resistor should display 'convert to rheostat' option but not rheostat", async function() {
         await createVoltageSource(9);
         await createSeriesConnection(`#${getCreatedVoltageSourceId()}`);

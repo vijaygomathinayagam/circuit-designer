@@ -22,6 +22,7 @@ export async function triggerAndSelectMenuItem(selector, menuItemName, subMenuIt
                        .filter((index, element) => $(element).css('display') !== 'none')
                        .find('span')
                        .each((index, element) => { console.log($(element).text())});
+    console.log(`waiting for menu: ${menuItemName} to appear`);
     expect(getMenuItemInOpenedContextMenu(menuItemName).is(":visible")).toBeTrue();
     if (subMenuItemName) {
         getMenuItemInOpenedContextMenu(menuItemName).trigger('mouseenter');
@@ -35,13 +36,15 @@ export async function triggerAndSelectMenuItem(selector, menuItemName, subMenuIt
         // click menu item
         getMenuItemInOpenedContextMenu(menuItemName).trigger("mouseup");
         console.log(`context menu item ${menuItemName} clicked`);
-        await waitUntil(() => !$(".context-menu-root").is(":visible"));
     }
+    console.log('waiting until contextmenu is closed');
+    await waitUntil(() => !$(".context-menu-root").is(":visible"));
 }
 
 export function getMenuItemInOpenedContextMenu(menuItemName) {
     return $('.context-menu-list.context-menu-root')
-               .filter((index, element) => $(element).css('display') !== 'none')
+               .filter((index, element) => 
+                    $(element).css('display') !== 'none' && $(element).height() > 0)
                .first()
                .find(`span:contains('${menuItemName}')`).closest('li');
 }

@@ -4,6 +4,7 @@ import { addSeriesConnectionContainer } from './series-connection.js';
 import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 import { removeComponentContainer } from '../components/component.js';
 import { Connection } from './connection.js';
+import { getCommonMenuItems } from '../components/electronic-element.js';
 
 const { interval } = rxjs;
 let counter = 1;
@@ -21,7 +22,7 @@ export function addParallelConnectionContainer() {
     const p = new ParallelConnection(elementId);
     getIdDataMap().set(elementId, p);
     $(this).append($parallelConnectionContainer);
-    generateMenu(getMenuItems(), `#${elementId}`, true);
+    generateMenu($.extend(getMenuItems(), getCommonMenuItems()), `#${elementId}`, true);
     return $parallelConnectionContainer;
 }
 
@@ -65,6 +66,9 @@ class ParallelConnection extends Connection {
     }
 
     getResistance() {
+        if ($(`#${this.elementId} > .series-connection-container`).length === 0) {
+            return 0;
+        }
         let totalConductance = 0;
         $(`#${this.elementId} > .series-connection-container`).each((index, element) => {
             const childSeriesConnectionId = $(element).attr('id');
