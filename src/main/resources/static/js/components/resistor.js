@@ -6,6 +6,7 @@ import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 import { encloseItInParallelConnection } from '../connections/parallel-connection.js';
 import { convertToRheostat } from './rheostat.js';
 import { convertToPotentiometer } from './potentiometer.js';
+import { getCommonMenuItems } from './electronic-element.js';
 const { Subject } = rxjs;
 
 let counter = 1;
@@ -26,7 +27,7 @@ export function addResistorWithVariables(elementId, resistance, tolerance, maxPo
     const r = new Resistor(resistance, maxPowerDissipation, tolerance, elementId);
     getIdDataMap().set(elementId, r);
     $(this).append($resistorDom);
-    generateMenu(getMenuItems(), `#${elementId}`, true);
+    generateMenu($.extend(getMenuItems(), getCommonMenuItems()), `#${elementId}`, true);
     return $resistorDom;
 }
 

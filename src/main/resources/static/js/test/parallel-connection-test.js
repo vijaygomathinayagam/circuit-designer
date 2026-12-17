@@ -1,6 +1,6 @@
 import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } from './util/voltage-source-actions.js';
 import { createSeriesConnection, getCreatedSeriesConnectionId } from './util/series-connection-actions.js';
-import { triggerMenu, triggerAndSelectMenuItem } from './util/context-menu-actions.js';
+import { triggerMenu, triggerAndSelectMenuItem, getMenuItemInOpenedContextMenu } from './util/context-menu-actions.js';
 import {
     createParallelConnection,
     getCreatedParallelConnectionId,
@@ -12,7 +12,7 @@ import { getIdDataMap } from '../data/component-object-manager.js';
 import { openInfoPopup, closeInfoPopup } from './util/input-popup-actions.js';
 import { removeCircuitControls } from './util/circuit-controls.js';
 import { createLED } from './util/led-actions.js';
-import { waitForMilliSeconds } from './util/dom-util.js';
+import { waitForMilliSeconds, waitUntil } from './util/dom-util.js';
 
 // Jasmine test suite
 describe("Parallel connections tests", function () {
@@ -144,5 +144,16 @@ describe("Parallel connections tests", function () {
         expect(Number($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-grow'))).toBe(0);
         expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-flex-basis')).toBe('330px');
         expect($(`#${getCreatedSeriesConnectionId()}`).css('--series-connection-width')).toBe('auto');
+    });
+
+    it("should display 'enclose it in a switch' option", async function() {
+        await createVoltageSource(9);
+        await createParallelConnection(`#${getCreatedVoltageSourceId()}`);
+        await triggerMenu(`#${getCreatedParallelConnectionId()}`);
+
+        // waiting until menu item appears
+        console.log('waiting until a timeout to see whether menu item appearing');
+        await waitUntil(() => getMenuItemInOpenedContextMenu('enclose it in a switch').is(':visible'));
+        expect(getMenuItemInOpenedContextMenu('enclose it in a switch').is(':visible')).toBeTrue();
     });
 });

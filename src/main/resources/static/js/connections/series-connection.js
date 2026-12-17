@@ -6,6 +6,7 @@ import { getIdDataMap, showFourVariables } from '../data/component-object-manage
 import { removeComponentContainer } from '../components/component.js';
 import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 import { Connection } from './connection.js';
+import { getCommonMenuItems } from '../components/electronic-element.js';
 
 const { interval } = rxjs;
 let counter = 1;
@@ -23,7 +24,7 @@ export function addSeriesConnectionContainer() {
     const s = new SeriesConnection(elementId);
     getIdDataMap().set(elementId, s);
     $(this).append($seriesConnectionContainer);
-    generateMenu(getMenuItems(), `#${elementId}`, true);
+    generateMenu($.extend(getMenuItems(), getCommonMenuItems()), `#${elementId}`, true);
     return $seriesConnectionContainer;
 }
 
