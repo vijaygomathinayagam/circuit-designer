@@ -5,7 +5,7 @@ import { waitForMilliSeconds } from "./util/dom-util.js";
 import { createLED, getCreatedLEDId } from "./util/led-actions.js";
 import { createResistor } from "./util/resistor-actions.js";
 import { createSeriesConnection, getCreatedSeriesConnectionId } from "./util/series-connection-actions.js";
-import { encloseComponentInSPDT, getCreatedSPDTId, getSelectedSPDTState, selectSPDTState } from "./util/spdt-actions.js";
+import { encloseComponentInSPDTInXORMode, getCreatedSPDTId, getSelectedSPDTState, selectSPDTState } from "./util/spdt-actions.js";
 import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } from "./util/voltage-source-actions.js";
 
 describe("Single pole double throw switch tests", function () {
@@ -19,7 +19,7 @@ describe("Single pole double throw switch tests", function () {
         await createSeriesConnection(`#${getCreatedVoltageSourceId()}`);
         await createResistor(`#${getCreatedSeriesConnectionId()}`, 440, 5, .25);
         await createLED(`#${getCreatedSeriesConnectionId()}`, 3.3, .015);
-        await encloseComponentInSPDT(`#${getCreatedLEDId()}`, 1, 1, SWITCH_TYPES.SPDT_XOR);
+        await encloseComponentInSPDTInXORMode(`#${getCreatedLEDId()}`, 1, 1, SWITCH_TYPES.SPDT_XOR);
         // object is created
         expect(getIdDataMap().get(getCreatedSPDTId())).toBeDefined();
         expect(getIdDataMap().get(getCreatedSPDTId(1))).toBeDefined();

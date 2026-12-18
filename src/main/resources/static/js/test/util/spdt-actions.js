@@ -5,7 +5,7 @@ import { getCreatedVoltageSourceId } from "./voltage-source-actions.js";
 
 let counter = 1;
 
-export async function encloseComponentInSPDT(componentSelector, initialSwitch1State, initialSwitch2State) {
+export async function encloseComponentInSPDTInXORMode(componentSelector, initialSwitch1State, initialSwitch2State) {
     await triggerAndSelectMenuItem(componentSelector, 'enclose it in a switch', '2 SPDT XNOR mode');
 
     await enterValuesAndSave({
