@@ -3,11 +3,12 @@ import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } f
 import { createResistor, getCreatedResistanceId } from './util/resistor-actions.js';
 import { triggerAndSelectMenuItem, triggerMenu, getMenuItemInOpenedContextMenu } from './util/context-menu-actions.js';
 import { createSeriesConnection, getCreatedSeriesConnectionId } from './util/series-connection-actions.js';
-import { incrementRheostatCreationCount, getCreatedRheostatId } from './util/rheostat-actions.js';
+import { incrementRheostatCreationCount, getCreatedRheostatId, getCreatedRheostatControlId } from './util/rheostat-actions.js';
 import {
     incrementPotentiometerCreationCount,
     getCreatedPotentiometerId,
-    editVariablesForPotentiometer } from './util/potentiometer-actions.js';
+    editVariablesForPotentiometer, 
+    getCreatedPotentiometerControlId} from './util/potentiometer-actions.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { removeCircuitControls } from './util/circuit-controls.js';
 
@@ -39,19 +40,30 @@ describe("Resistor tests", function () {
         console.log('waiting for rheostat to appear');
         await waitUntil(() => $(`#${getCreatedRheostatId()}`).is(":visible"));
         expect($(`#${getCreatedRheostatId()}`).is(":visible")).toBeTrue();
+        // wait until control for rheostat appears
+        console.log('waiting for rheostat control to appear');
+        await waitUntil(() => $(`#${getCreatedRheostatControlId()}`).is(":visible"));
+        expect($(`#${getCreatedRheostatControlId()}`).is(":visible")).toBeTrue();
         // object for rheostat created
         expect(getIdDataMap().get(getCreatedRheostatId())).toBeDefined();
         // check initial value, it should be 100%
-        expect($(`#${getCreatedRheostatId()} > .wiper`).slider('value')).toBe(100);
+        expect($(`#${getCreatedRheostatControlId()} .wiper`).slider('value')).toBe(100);
         expect($(`#${getCreatedRheostatId()} > .name-display`).text()).toBe('10000 Ω');
         // rheostat wiper can be tuned
-        $(`#${getCreatedRheostatId()} > .wiper`).slider('value', 70);
+        $(`#${getCreatedRheostatControlId()} .wiper`).slider('value', 70);
         expect($(`#${getCreatedRheostatId()} > .name-display`).text()).toBe('7000 Ω');
         // convert to rheostat, convert to potentiometer not shown
         await triggerMenu(`#${getCreatedRheostatId()}`);
         await waitForMilliSeconds(200);
         expect(getMenuItemInOpenedContextMenu('convert to rheostat').is(":visible")).toBeFalse();
         expect(getMenuItemInOpenedContextMenu('convert to potentiometer').is(":visible")).toBeFalse();
+        // test remove
+        await triggerAndSelectMenuItem(`#${getCreatedRheostatId()}`, 'remove');
+        console.log('waiting for rheostat and its control elements to get removed');
+        await waitUntil(() => !$(`#${getCreatedRheostatId()}`).is(':visible')
+            && !$(`#${getCreatedRheostatControlId()}`).is(':visible'));
+        expect($(`#${getCreatedRheostatId()}`).is(':visible')).toBeFalse();
+        expect($(`#${getCreatedRheostatControlId()}`).is(':visible')).toBeFalse();
     });
 
     it("resistor should display 'convert to potentiometer' option but not on rheostat or potentiometer",
@@ -61,7 +73,7 @@ describe("Resistor tests", function () {
         await createResistor(`#${getCreatedSeriesConnectionId()}`, 10000, 5, .25);
         await triggerAndSelectMenuItem(`#${getCreatedResistanceId()}`, 'convert to potentiometer');
         incrementPotentiometerCreationCount();
-        // wait until rheostat appears
+        // wait until potentiometer appears
         console.log('waiting for potentiometer to appear');
         await waitUntil(() => $(`#${getCreatedPotentiometerId()}-left`).is(":visible"));
         await waitUntil(() => $(`#${getCreatedPotentiometerId()}-right`).is(":visible"));
@@ -71,7 +83,7 @@ describe("Resistor tests", function () {
         expect($(`#${getCreatedPotentiometerId()}-left > .name-display`).text()).toBe('5000 Ω');
         expect($(`#${getCreatedPotentiometerId()}-right > .name-display`).text()).toBe('5000 Ω');
         // potentiometer wiper can be tuned
-        $(`#${getCreatedPotentiometerId()}`).slider('value', 70);
+        $(`#${getCreatedPotentiometerControlId()} .wiper`).slider('value', 70);
         expect($(`#${getCreatedPotentiometerId()}-left > .name-display`).text()).toBe('7000 Ω');
         expect($(`#${getCreatedPotentiometerId()}-right > .name-display`).text()).toBe('3000 Ω');
         // convert to rheostat, convert to potentiometer not shown
@@ -89,6 +101,10 @@ describe("Resistor tests", function () {
         expect($(`#${getCreatedPotentiometerId()}-right > .name-display`).text()).toBe('2400 Ω');
         // test remove
         await triggerAndSelectMenuItem(`#${getCreatedPotentiometerId()}-left`, 'remove');
+        // waiting for elements to get removed
+        await waitUntil(() => !$(`#${getCreatedPotentiometerId()}-left`).is(":visible")
+            && !$(`#${getCreatedPotentiometerId()}-right`).is(":visible")
+            && !$(`#${getCreatedPotentiometerId()}`).is(":visible"));
         expect($(`#${getCreatedPotentiometerId()}-left`).is(":visible")).toBeFalse();
         expect($(`#${getCreatedPotentiometerId()}-right`).is(":visible")).toBeFalse();
         expect($(`#${getCreatedPotentiometerId()}`).is(":visible")).toBeFalse();
