@@ -55,6 +55,7 @@ class ParallelConnection extends Connection {
         this.elementId = elementId;
         this.checkConnectionSubscription = interval(100).subscribe(() => { this.checkConnection(); });
         this.checkIfVoltageClampingOccuredSubscription = interval(100).subscribe(() => { this.checkIfVoltageClampingOccured(); });
+        this.checkForUnusedParallelConnectionSubscription = interval(100).subscribe(() => { this.checkForUnusedParallelConnection(); });
         this.isVoltageClamped = false;
     }
 
@@ -151,9 +152,19 @@ class ParallelConnection extends Connection {
         }
     }
 
+    checkForUnusedParallelConnection() {
+        if (!this.isIncluded || $(`#${this.elementId}`).parent().hasClass('battery-container')) {
+            return;
+        }
+        if ($(`#${this.elementId}`).children().toArray().every(element => $(element).children().length === 0)) {
+            removeComponentContainer.call($(`#${this.elementId}`));
+        } 
+    }
+
     destroy() {
         this.checkConnectionSubscription.unsubscribe();
         this.checkIfVoltageClampingOccuredSubscription.unsubscribe();
+        this.checkForUnusedParallelConnectionSubscription.unsubscribe();
     }
 }
 

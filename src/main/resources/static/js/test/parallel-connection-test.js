@@ -156,4 +156,33 @@ describe("Parallel connections tests", function () {
         await waitUntil(() => getMenuItemInOpenedContextMenu('enclose it in a switch').is(':visible'));
         expect(getMenuItemInOpenedContextMenu('enclose it in a switch').is(':visible')).toBeTrue();
     });
+
+    it('should delete unused parallel connection under a series connection', async function() {
+        await createVoltageSource(9);
+        await createSeriesConnection(`#${getCreatedVoltageSourceId()}`);
+        await createResistor(`#${getCreatedSeriesConnectionId()}`, 1000, 5, .25);
+        await createResistor(`#${getCreatedSeriesConnectionId()}`, 1000, 5, .25);
+        await triggerAndSelectMenuItem(`#${getCreatedResistanceId()}`, 'enclose it in parallel connection');
+        encloseParallelConnectionOnMultipleComponentsCalled();
+
+        await waitUntil(() => $(`#${getCreatedParallelConnectionId()}`).is(':visible'));
+        expect($(`#${getCreatedParallelConnectionId()}`).is(':visible')).toBeTrue();
+
+        await triggerAndSelectMenuItem(`#${getCreatedResistanceId()}`, 'remove');
+        console.log('waiting for resistor to get removed');
+        await waitUntil(() => !$(`#${getCreatedResistanceId()}`).is(':visible'));
+        expect($(`#${getCreatedResistanceId()}`).is(':visible')).toBeFalse();
+        // wait for this unused parallel connection to get removed
+        console.log('waiting for unusable parallel connection to get removed');
+        await waitUntil(() => !$(`#${getCreatedParallelConnectionId()}`).is(':visible'));
+        expect($(`#${getCreatedParallelConnectionId()}`).is(':visible')).toBeFalse();
+    });
+
+    it("should not delete the parallel connection created directly under battery container", async function() {
+        await createVoltageSource(9);
+        await createParallelConnection(`#${getCreatedVoltageSourceId()}`);
+        // wait for 200 milliseconds
+        await waitForMilliSeconds(200);
+        expect($(`#${getCreatedParallelConnectionId()}`).is(':visible')).toBeTrue();
+    });
 });
