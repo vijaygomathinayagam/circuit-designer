@@ -10,3 +10,4 @@ parallel connection checking whether a series connection is included
 remove unwanted $ wrapping
 clean unused parallel connection(empty or has empty series connections) if its width is 0
 spdt switch for parallel connection with two series connections
+include all circuits in test
