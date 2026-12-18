@@ -3,10 +3,6 @@ import { enterValuesAndSave } from './input-popup-actions.js';
 
 let count = 0;
 
-export async function tuneWiper(potentiometerId, percent) {
-//    $(`#${potentiometerId} > .wiper`).slider('value', percent);
-}
-
 export async function editVariablesForPotentiometer(potentiometerId, newCombinedResistance, newTolerance,
     newMaxPowerDissipation) {
     await triggerAndSelectMenuItem(`#${potentiometerId}-left`, 'edit variables');
@@ -23,4 +19,8 @@ export function incrementPotentiometerCreationCount() {
 
 export function getCreatedPotentiometerId() {
     return `potentiometer-${count}`;
+}
+
+export function getCreatedPotentiometerControlId() {
+    return `${getCreatedPotentiometerId()}-control`;
 }

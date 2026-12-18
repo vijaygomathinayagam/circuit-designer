@@ -11,6 +11,12 @@ export function removeComponent() {
     $element.remove();
 }
 
+export function removeRheostat() {
+    const elementId = $(this).attr("id");
+    removeComponent.call($(`#${elementId}`));
+    $(`#${elementId}-control`).remove();
+}
+
 export function removePotentiometer() {
     const elementId = $(this).attr("id");
     const potentiometerId = elementId.replace('-left', '').replace('-right', '');
@@ -18,7 +24,7 @@ export function removePotentiometer() {
     const rightResistorId = getIdDataMap().get(potentiometerId).rightResistorId;
     removeComponent.call($(`#${leftResistorId}`));
     removeComponent.call($(`#${rightResistorId}`));
-    removeComponent.call($(`#${potentiometerId}`));
+    $(`#${potentiometerId}-control`).remove();
 }
 
 function removeAddedSwitches() {
@@ -46,11 +52,12 @@ export function removeComponentContainer() {
         .children('.component-container').each((index, element) => {
         removeComponentContainer.call(element);
     });
-    $componentContainerElement.children('.left-potentiometer').each((index, element) => {
+    $componentContainerElement.children('.left-potentiometer, .right-potentiometer')
+        .each((index, element) => {
         removePotentiometer.call(element);
     });
-    $componentContainerElement.children('.right-potentiometer').each((index, element) => {
-        removePotentiometer.call(element);
+    $componentContainerElement.children('.rheostat').each((index, element) => {
+        removeRheostat.call(element);
     });
     $componentContainerElement.children('.component').each((index, element) => {
         removeComponent.call(element);

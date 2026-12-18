@@ -4,21 +4,22 @@ import { getIdDataMap, showFourVariables } from '../data/component-object-manage
 import { generateMenu } from '../utils/context-menu.js';
 import { removeComponent, removePotentiometer } from './component.js';
 import { encloseItInParallelConnection } from '../connections/parallel-connection.js';
+import { addControlForPotentiometer } from '../control/circuit-controls.js';
 
 let counter = 1;
 
 export function convertToPotentiometer() {
     const potentiometerCounter = getAndIncrementCounter();
-    const leftResistorId = `potentiometer-${potentiometerCounter}-left`
-    const rightResistorId = `potentiometer-${potentiometerCounter}-right`;
+    const leftResistorId = `${getPotentiometerIdPrefix()}${potentiometerCounter}-left`
+    const rightResistorId = `${getPotentiometerIdPrefix()}${potentiometerCounter}-right`;
 
     createLeftAndRightResistors(this, leftResistorId, rightResistorId);
-    const $containerElement = $(this).parent();
-    deleteExistingResistor(this);
-    const elementId = `potentiometer-${potentiometerCounter}`;
+    
+    const elementId = `${getPotentiometerIdPrefix()}${potentiometerCounter}`;
     const p = new Potentiometer(elementId);
     getIdDataMap().set(elementId, p);
-    addWiper($containerElement, elementId, leftResistorId, rightResistorId);
+    addControlForPotentiometer(elementId, this);
+    deleteExistingResistor(this);
 }
 
 class Potentiometer {
@@ -39,7 +40,7 @@ class Potentiometer {
 
     setResistance(newResistance) {
         newResistance = Number(newResistance);
-        const wiperValue = $(`#${this.elementId}`).slider('value');
+        const wiperValue = $(`#${this.elementId}-control .wiper`).slider('value');
         const leftResistance = Number(((wiperValue / 100) * newResistance).toFixed(4));
         const rightResistance = newResistance - leftResistance;
         getIdDataMap().get(this.leftResistorId).setResistance(leftResistance);
@@ -116,44 +117,20 @@ function showResistorData() {
     showFourVariables($(this).attr("id"));
 }
 
-function enclosePotentiometerInParallelConnection() {
-    encloseItInParallelConnection.call(this);
-    const elementId = $(this).attr("id");
-    const potentiometerId = elementId.replace('-left', '').replace('-right', '');
-    const parallelConnectionContainer = $(this).closest('.parallel-connection-container');
-    $(`#${potentiometerId}`).insertAfter(parallelConnectionContainer);
-}
-
 function getMenuItems() {
     return {
         'item0': { name: "edit variables", callback: editVariables },
         'item1': { name: 'show 4 variables', callback: showResistorData },
-        'item2': { name: 'enclose it in parallel connection', callback: enclosePotentiometerInParallelConnection },
+        'item2': { name: 'enclose it in parallel connection', callback: encloseItInParallelConnection },
         'item3': { name: 'remove', callback: removePotentiometer }
     }
-}
-
-function addWiper($containerElement, elementId, leftResistorId, rightResistorId) {
-    const $wiper = $('<div>', {
-        id: elementId,
-        class: 'wiper'
-    });
-    $containerElement.append($wiper);
-    $wiper.css('left', $(`#${leftResistorId}`).position().left);
-    $wiper.css('width', $(`#${leftResistorId}`).width() + $(`#${rightResistorId}`).width());
-    $wiper.slider({
-        change: onSliderValueChanged,
-        slide: onSliderValueChanged
-    });
-    $wiper.slider('value', 50);
-}
-
-function onSliderValueChanged(event, ui) {
-    const potentiometerId = $(ui.handle).closest('.wiper').attr('id');
-    getIdDataMap().get(potentiometerId).setSplit(ui.value);
 }
 
 function getAndIncrementCounter() {
     counter++;
     return counter - 1;
+}
+
+export function getPotentiometerIdPrefix() {
+    return 'potentiometer-';
 }

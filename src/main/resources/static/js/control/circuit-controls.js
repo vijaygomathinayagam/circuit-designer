@@ -1,3 +1,6 @@
+import { getPotentiometerIdPrefix } from "../components/potentiometer.js";
+import { getRheostatElementIdPrefix } from "../components/rheostat.js";
+import { getIdDataMap } from "../data/component-object-manager.js";
 import { SWITCH_TYPES } from "../enums/switch-types.js";
 
 const componentTypeCounterMap = new Map();
@@ -99,6 +102,65 @@ export function addControlForSPDT(componentElement) {
         changeSubject.next(actions.getSelectedState())
     });
     return actions;
+}
+
+export function addControlForRheostat(rheostatElement) {
+    const rheostatElementId = $(rheostatElement).attr('id');
+    const circuitControlsContainerId = addControlsContainerIfNotExists(rheostatElement);
+    const $rheostatControlElement = $('<div>', {
+        id: `${rheostatElementId}-control`,
+        class: 'control'
+    });
+    const $labelElement = $('<label>', {
+        class: 'grid-item'
+    }).text(`Rheostat ${rheostatElementId.replace(getRheostatElementIdPrefix(), '')}`);
+    const $wiperContainer = $('<div>', {
+        class: 'grid-item'
+    });
+    const $wiper = $('<div>', {
+        class: 'wiper'
+    });
+    const onSliderValueChanged = function(event, ui) {
+        const availableResistance = getIdDataMap().get(rheostatElementId).availableResistance;
+        const tunedResistance = Number(((ui.value / 100) * availableResistance).toFixed(4));
+        getIdDataMap().get(rheostatElementId).setResistance(tunedResistance);
+    }
+    $wiperContainer.append($wiper);
+    $rheostatControlElement.append($labelElement).append($wiperContainer);
+    $(`#${circuitControlsContainerId}`).append($rheostatControlElement);
+    $wiper.slider({
+        change: onSliderValueChanged,
+        slide: onSliderValueChanged
+    });
+    $wiper.slider('value', 100);
+}
+
+export function addControlForPotentiometer(potentiometerElementId, refElemeentForGettingVoltageSource) {
+    const circuitControlsContainerId = addControlsContainerIfNotExists(refElemeentForGettingVoltageSource);
+    const $potentiometerControlElement = $('<div>', {
+        id: `${potentiometerElementId}-control`,
+        class: 'control'
+    });
+    const $labelElement = $('<label>', {
+        class: 'grid-item'
+    }).text(`Potentiometer ${potentiometerElementId.replace(getPotentiometerIdPrefix(), '')}`);
+    const $wiperContainer = $('<div>', {
+        class: 'grid-item'
+    });
+    const $wiper = $('<div>', {
+        class: 'wiper'
+    });
+    const onSliderValueChanged = function(event, ui) {
+        getIdDataMap().get(potentiometerElementId).setSplit(ui.value);
+    }
+    $wiperContainer.append($wiper);
+    $potentiometerControlElement.append($labelElement).append($wiperContainer);
+    $(`#${circuitControlsContainerId}`).append($potentiometerControlElement);
+    $wiper.slider({
+        change: onSliderValueChanged,
+        slide: onSliderValueChanged
+    });
+    $wiper.slider('value', 50);
 }
 
 function getCounter(componentType) {

@@ -11,3 +11,7 @@ export function incrementRheostatCreationCount() {
 export function getCreatedRheostatId() {
     return `rheostat-${count}`;
 }
+
+export function getCreatedRheostatControlId() {
+    return `${getCreatedRheostatId()}-control`;
+}
