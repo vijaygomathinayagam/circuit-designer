@@ -1,3 +1,7 @@
+#root-container {
+    margin-top: 30px;
+}
+
 /* Base battery container */
 .battery-container {
     --battery-container-width: 100px;
@@ -20,8 +24,8 @@
 .battery-container::before {
     content: var(--battery-container-before-content);
     position: absolute;
-    top: 4px;
-    left: 6px;
+    top: -20px;
+    left: 0px;
     font-size: 14px;
     font-weight: bold;
     color: #ff0000;
@@ -31,8 +35,8 @@
 .battery-container::after {
     content: var(--battery-container-after-content);
     position: absolute;
-    top: 4px;
-    right: 6px;
+    top: -20px;
+    right: 0px;
     font-size: 14px;
     font-weight: bold;
     color: #0066ff;
