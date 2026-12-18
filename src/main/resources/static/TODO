@@ -9,9 +9,10 @@ on update, create or delete inside a parallel should update the parent parallel 
 adjust potentiometer wiper width whenever two elements or its surroundings changes
 consider wiper to be placed below the voltage source
 remove setInterval everywhere, only react to changes
-skip display:none while resistance calculation
 get component name while component creation
 parallel connection checking whether a series connection is included
 remove unwanted $ wrapping
 implement SPST for all elements
 clean unused parallel connection(empty or has empty series connections) if its width is 0
+battery voltage display should be above battery and not inside battery
+spdt switch for parallel connection with two series connections
