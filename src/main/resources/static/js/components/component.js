@@ -1,3 +1,4 @@
+import { encloseItInParallelConnection } from '../connections/parallel-connection.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { SWITCH_TYPES } from '../enums/switch-types.js';
 import { ElectronicElement } from './electronic-element.js';
@@ -70,4 +71,10 @@ export class Component extends ElectronicElement {
             .closest('.component-container').attr('id');
         return getIdDataMap().get(componentContainerElementId).isIncluded;
     }
+}
+
+export function getCommonComponentMenuItems() {
+    return {
+        'componentItem1': { name: 'enclose it in parallel connection', callback: encloseItInParallelConnection }
+    };
 }

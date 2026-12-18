@@ -1,7 +1,7 @@
 import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
-import { Component, removeComponent } from './component.js';
+import { Component, getCommonComponentMenuItems, removeComponent } from './component.js';
 import { convertVoltageToPixel } from '../data/voltage-pixel-converter.js';
 import { getCommonMenuItems } from './electronic-element.js';
 const { Subject } = rxjs;
@@ -29,7 +29,7 @@ export function addLED() {
         const l = new LED(elementId, forwardBias, o['max current']);
         getIdDataMap().set(elementId, l);
         $(containerDom).append($ledDom);
-        generateMenu($.extend(getMenuItems(), getCommonMenuItems()), `#${elementId}`, true);
+        generateMenu($.extend(getMenuItems(), getCommonMenuItems(), getCommonComponentMenuItems()), `#${elementId}`, true);
     });
 }
 

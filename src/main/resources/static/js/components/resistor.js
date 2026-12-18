@@ -1,9 +1,8 @@
 import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
-import { removeComponent, Component } from './component.js';
+import { removeComponent, Component, getCommonComponentMenuItems } from './component.js';
 import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
-import { encloseItInParallelConnection } from '../connections/parallel-connection.js';
 import { convertToRheostat } from './rheostat.js';
 import { convertToPotentiometer } from './potentiometer.js';
 import { getCommonMenuItems } from './electronic-element.js';
@@ -27,7 +26,7 @@ export function addResistorWithVariables(elementId, resistance, tolerance, maxPo
     const r = new Resistor(resistance, maxPowerDissipation, tolerance, elementId);
     getIdDataMap().set(elementId, r);
     $(this).append($resistorDom);
-    generateMenu($.extend(getMenuItems(), getCommonMenuItems()), `#${elementId}`, true);
+    generateMenu($.extend(getMenuItems(), getCommonMenuItems(), getCommonComponentMenuItems()), `#${elementId}`, true);
     return $resistorDom;
 }
 
@@ -148,8 +147,7 @@ export function getMenuItems() {
         'item0': { name: "edit variables", callback: editVariables },
         'item1': { name: 'show 4 variables', callback: showResistorData },
         'item2': { name: 'remove', callback: removeComponent },
-        'item3': { name: 'enclose it in parallel connection', callback: encloseItInParallelConnection },
-        'item4': { name: 'convert to rheostat', callback: convertToRheostat },
-        'item5': { name: 'convert to potentiometer', callback: convertToPotentiometer }
+        'item3': { name: 'convert to rheostat', callback: convertToRheostat },
+        'item4': { name: 'convert to potentiometer', callback: convertToPotentiometer }
     };
 }

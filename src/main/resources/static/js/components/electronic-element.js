@@ -10,7 +10,7 @@ export class ElectronicElement {
 
 export function getCommonMenuItems() {
     return {
-        'commonItem1': { name: 'enclose it in a switch', items: {
+        'electronicElementItem1': { name: 'enclose it in a switch', items: {
             'spst': { name: 'SPST', callback: encloseComponentInSPST },
             'spdt_xor': { name: '2 SPDT XNOR mode', callback: encloseComponentInSPDT_XOR }
     }}};
