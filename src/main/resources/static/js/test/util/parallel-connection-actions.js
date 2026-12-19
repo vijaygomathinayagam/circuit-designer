@@ -14,8 +14,8 @@ export async function createParallelConnection(selector) {
     console.log(`#${getCreatedParallelConnectionId()} created`);
 }
 
-export function getCreatedParallelConnectionId() {
-    return `parallel-connection-${counter - 1}`;
+export function getCreatedParallelConnectionId(prev = 0) {
+    return `parallel-connection-${counter - 1 - prev}`;
 }
 
 export function encloseParallelConnectionOnSingleComponentCalled() {

@@ -4,12 +4,13 @@ import { enterValuesAndSave } from "./input-popup-actions.js";
 
 let counter = 1;
 
-export async function createLED(containerSelector, forwardBias, maxCurrent) {
+export async function createLED(containerSelector, forwardBias, maxCurrent, color = 'yellow') {
     await triggerAndSelectMenuItem(containerSelector, 'add component', 'led');
 
     await enterValuesAndSave({
         forwardbias: forwardBias,
-        maxcurrent: maxCurrent
+        maxcurrent: maxCurrent,
+        color: color
     });
     counter++;
 

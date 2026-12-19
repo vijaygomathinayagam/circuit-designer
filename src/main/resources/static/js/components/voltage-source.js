@@ -55,6 +55,15 @@ class VoltageSource extends ElectronicElement {
     setVoltage(newVoltage) {
         this.voltage = newVoltage;
     }
+
+    getFourVariables() {
+        return {
+            voltage: this.voltage,
+            resistance: 0,
+            current: Infinity,
+            power: Infinity
+        };
+    }
 }
 
 function getMenuItems() {

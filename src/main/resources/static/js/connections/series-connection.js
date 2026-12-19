@@ -1,4 +1,3 @@
-import { showInputDialog } from '../utils/pop-up.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { addResistor } from '../components/resistor.js';
 import { addLED } from '../components/led.js';
@@ -8,7 +7,7 @@ import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 import { Connection } from './connection.js';
 import { getCommonMenuItems } from '../components/electronic-element.js';
 
-const { interval } = rxjs;
+const { interval, timer } = rxjs;
 let counter = 1;
 
 export function addSeriesConnectionContainer() {
@@ -33,10 +32,10 @@ class SeriesConnection extends Connection {
         super();
         this.elementId = elementId;
         this.hasVoltageForFixedVoltageDrop = true;
-        this.checkAvailableVoltageForFixedVoltageDropSubscription = interval(100)
+        this.checkAvailableVoltageForFixedVoltageDropSubscription = timer(500, 100)
             .subscribe(() => { this.checkAvailableVoltageForFixedVoltageDrop(); });
         this.isVoltageClamped = false;
-        this.checkIfVoltageClampingOccuredSubscription = interval(100)
+        this.checkIfVoltageClampingOccuredSubscription = timer(0, 100)
             .subscribe(() => { this.checkIfVoltageClampingOccured(); });
     }
 
@@ -46,13 +45,16 @@ class SeriesConnection extends Connection {
             const fixedVoltageElementId = $(element).attr('id');
             fixedVoltageDrop += getIdDataMap().get(fixedVoltageElementId).getVoltage();
         });
+        fixedVoltageDrop += $(`#${this.elementId} > .parallel-connection-container`)
+            .toArray()
+            .map(element => $(element).attr('id'))
+            .filter(elementId => getIdDataMap().get(elementId).isVoltageClamped)
+            .map(elementId => getIdDataMap().get(elementId).getTotalVoltage())
+            .reduce((acc, c) => acc + c, 0);
         return fixedVoltageDrop;
     }
 
     getVoltage() {
-        if (this.isVoltageClamped) {
-            return this.getFixedVoltageDrop();
-        }
         const totalVoltageDrop = convertPixelToVoltage($(`#${this.elementId}`).width());
         return totalVoltageDrop - this.getFixedVoltageDrop();
     }
@@ -86,18 +88,38 @@ class SeriesConnection extends Connection {
     }
 
     getFourVariables() {
-        const current = this.isVoltageClamped ? Infinity : this.getVoltage() / this.getResistance();
+        const getParentCurrent = () => getIdDataMap()
+            .get($(`#${this.elementId}`).parent().attr('id'))
+            .getFourVariables().current;
+        const getUnClampedSiblingsShare = () => $(`#${this.elementId}`)
+            .siblings()
+            .toArray()
+            .map(element => $(element).attr('id'))
+            .filter(elementId => getIdDataMap().get(elementId).isIncluded && !getIdDataMap().get(elementId).isVoltageClamped)
+            .map(elementId => getIdDataMap().get(elementId).getResistance())
+            .reduce((acc, c) => acc + c, 0);
+        const getClampedSiblingsCount = () => $(`#${this.elementId}`)
+            .siblings()
+            .toArray()
+            .map(element => $(element).attr('id'))
+            .filter(elementId => getIdDataMap().get(elementId).isIncluded && getIdDataMap().get(elementId).isVoltageClamped)
+            .length;
+        const currentForThisIfClamped = () => (getParentCurrent() - getUnClampedSiblingsShare()) / (getClampedSiblingsCount() + 1);
+
+        const current = this.isVoltageClamped ? currentForThisIfClamped() : this.getVoltage() / this.getResistance();
         
         return {
             voltage: this.getVoltage(),
             resistance: this.getResistance(),
             current: current,
-            power: this.isVoltageClamped ? Infinity :
-                (this.getVoltage() * current) + (this.getFixedVoltageDrop() * current)
+            power: (this.getVoltage() * current) + (this.getFixedVoltageDrop() * current)
         };
     }
 
     checkAvailableVoltageForFixedVoltageDrop() {
+        $(`#${this.elementId}`).width(
+            Math.min($(`#${this.elementId}`).width(), $(`#${this.elementId}`).parent().width())
+        );
         if (this.getVoltage() < 0) {
             this.hasVoltageForFixedVoltageDrop = false;
             this.openConnection();
@@ -115,7 +137,7 @@ class SeriesConnection extends Connection {
                 $(`#${this.elementId}`).css('--series-connection-flex-grow', 0);
             }
             $(`#${this.elementId}`).css('--series-connection-width', 'auto');
-            $(`#${this.elementId}`).css('--series-connection-flex-basis', 0);
+            $(`#${this.elementId}`).css('--series-connection-flex-basis', 'auto');
             return;
         }
         this.isVoltageClamped = $(`#${this.elementId} > .variable-voltage-drop`).length === 0;
@@ -124,23 +146,25 @@ class SeriesConnection extends Connection {
                 .toArray()
                 .map(element => $(element).width())
                 .reduce((acc, c) => acc + c, 0);
+            const availableWidth = Math.min(childrenComponentWidth, $(`#${this.elementId}`).parent().width());
 
             $(`#${this.elementId}`).css('--series-connection-flex-grow', 0);
 
-            if ($(`#${this.elementId}`).parent().hasClass('battery-container')) {
+            if ($(`#${this.elementId}`).parent().hasClass('battery-container')) { // row container
                 $(`#${this.elementId}`).css('--series-connection-width', 'auto');
-                $(`#${this.elementId}`).css('--series-connection-flex-basis', `${childrenComponentWidth}px`);
-            } else {
-                $(`#${this.elementId}`).css('--series-connection-width', `${childrenComponentWidth}px`);
-                $(`#${this.elementId}`).css('--series-connection-flex-basis', 0);
+                $(`#${this.elementId}`).css('--series-connection-flex-basis', `${availableWidth}px`);
+            } else { // column container
+                $(`#${this.elementId}`).css('--series-connection-width', `${availableWidth}px`);
+                $(`#${this.elementId}`).css('--series-connection-flex-basis', 'auto');
             }
         } else {
             $(`#${this.elementId}`).css('--series-connection-width', 'auto');
-            $(`#${this.elementId}`).css('--series-connection-flex-basis', 0);
-            if ($(`#${this.elementId}`).parent().hasClass('battery-container')) {
-                $(`#${this.elementId}`).css('--series-connection-flex-grow', 1);
-            } else {
+            if ($(`#${this.elementId}`).parent().hasClass('battery-container')) { // row container
+                $(`#${this.elementId}`).css('--series-connection-flex-grow', this.getResistance());
+                $(`#${this.elementId}`).css('--series-connection-flex-basis', 0);
+            } else { // column container
                 $(`#${this.elementId}`).css('--series-connection-flex-grow', 0);
+                $(`#${this.elementId}`).css('--series-connection-flex-basis', 'auto');
             }
         }
     }

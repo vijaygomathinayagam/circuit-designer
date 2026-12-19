@@ -1,7 +1,7 @@
 import { generateMenu } from '../utils/context-menu.js';
 import { getIdDataMap, showFourVariables } from '../data/component-object-manager.js';
 import { addSeriesConnectionContainer } from './series-connection.js';
-import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
+import { convertPixelToVoltage, convertVoltageToPixel } from '../data/voltage-pixel-converter.js';
 import { removeComponentContainer } from '../components/component.js';
 import { Connection } from './connection.js';
 import { getCommonMenuItems } from '../components/electronic-element.js';
@@ -29,23 +29,39 @@ export function addParallelConnectionContainer() {
 export function encloseItInParallelConnection() {
     const $componentElement = $(this);
     const $seriesConnectionParent = $componentElement.parent('.series-connection-container');
+    let $addedParallelConnectionContainer, $addedSeriesConnectionContainer;
     if ($seriesConnectionParent.children('.component').length === 1) {
         const $parentOfSeriesConnectionParent = $seriesConnectionParent
             .parent('.component-container, .battery-container');
-        const seriesConnectionParentResistance = getIdDataMap()
-            .get($seriesConnectionParent.attr('id')).getResistance();
         $seriesConnectionParent.detach();
         const $parallelConnectionContainer = addParallelConnectionContainer.call($parentOfSeriesConnectionParent);
         $parallelConnectionContainer.append($seriesConnectionParent);
-        $parallelConnectionContainer.css('--parallel-connection-grow', seriesConnectionParentResistance);
+        $addedSeriesConnectionContainer = $seriesConnectionParent;
+        $addedParallelConnectionContainer = $parallelConnectionContainer;
     } else {
-        const componentElementResistance = getIdDataMap()
-           .get($componentElement.attr('id')).getResistance();
         $componentElement.detach();
         const $parallelConnectionContainer = addParallelConnectionContainer.call($seriesConnectionParent);
         const $seriesConnectionContainer = addSeriesConnectionContainer.call($parallelConnectionContainer);
         $seriesConnectionContainer.append($componentElement);
-        $parallelConnectionContainer.css('--parallel-connection-grow', componentElementResistance);
+        $addedSeriesConnectionContainer = $seriesConnectionContainer;
+        $addedParallelConnectionContainer = $parallelConnectionContainer;
+
+    }
+    // series connection is always placed under a parallel connection, i.e under column flex
+    $addedSeriesConnectionContainer.css('--series-connection-flex-grow', 0);
+    $addedSeriesConnectionContainer.css('--series-connection-flex-basis', 'auto');
+    if ($componentElement.hasClass('fixed-voltage')) {
+        const componentElementRequiredWith = convertVoltageToPixel(getIdDataMap()
+           .get($componentElement.attr('id')).getVoltage());
+        $addedParallelConnectionContainer.css('--parallel-connection-grow', 0);
+        $addedParallelConnectionContainer.css('--parallel-connection-flex-basis', `${componentElementRequiredWith}px`);
+        $addedSeriesConnectionContainer.css('--series-connection-width', `${componentElementRequiredWith}px`);
+    } else {
+        const componentElementResistance = getIdDataMap()
+           .get($componentElement.attr('id')).getResistance();
+        $addedParallelConnectionContainer.css('--parallel-connection-grow', componentElementResistance);
+        $addedParallelConnectionContainer.css('--parallel-connection-flex-basis', 'auto');
+        $addedSeriesConnectionContainer.css('--series-connection-width', 'auto');
     }
 }
 
@@ -54,16 +70,22 @@ class ParallelConnection extends Connection {
         super();
         this.elementId = elementId;
         this.checkConnectionSubscription = interval(100).subscribe(() => { this.checkConnection(); });
-        this.checkIfVoltageClampingOccuredSubscription = interval(100).subscribe(() => { this.checkIfVoltageClampingOccured(); });
-        this.checkForUnusedParallelConnectionSubscription = interval(100).subscribe(() => { this.checkForUnusedParallelConnection(); });
+        this.checkIfVoltageClampingOccuredSubscription = interval(100)
+            .subscribe(() => { this.checkIfVoltageClampingOccured(); });
+        this.checkForUnusedParallelConnectionSubscription = interval(100)
+            .subscribe(() => { this.checkForUnusedParallelConnection(); });
         this.isVoltageClamped = false;
+    }
+
+    getTotalVoltage() {
+        return convertPixelToVoltage($(`#${this.elementId}`).width());
     }
 
     getVoltage() {
         if (this.isVoltageClamped) {
             return 0;
         }
-        return convertPixelToVoltage($(`#${this.elementId}`).width());
+        return this.getTotalVoltage();
     }
 
     getResistance() {
@@ -79,11 +101,16 @@ class ParallelConnection extends Connection {
     }
 
     getFourVariables() {
+        const getParentCurrent = () => getIdDataMap()
+            .get($(`#${this.elementId}`).parent().attr('id'))
+            .getFourVariables().current;
+        const current = this.isVoltageClamped ? getParentCurrent() : this.getVoltage() / this.getResistance();
+
         return {
             voltage: this.getVoltage(),
             resistance: this.getResistance(),
-            current: this.getVoltage() / this.getResistance(),
-            power: (this.getVoltage() * this.getVoltage()) / this.getResistance()
+            current: current,
+            power: this.getTotalVoltage() * current
         };
     }
 
@@ -138,7 +165,7 @@ class ParallelConnection extends Connection {
             const isChildVoltageClamped =  getIdDataMap().get(childSeriesConnectionContainerId).isVoltageClamped
             this.isVoltageClamped ||= isChildVoltageClamped;
             if (isChildVoltageClamped) {
-                clampedWidth = Math.max(clampedWidth, $(element).width());
+                clampedWidth = Math.min(clampedWidth, $(element).width());
             }
         });
         if (this.isVoltageClamped) {

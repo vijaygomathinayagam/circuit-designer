@@ -13,14 +13,15 @@ export function addLED() {
     const containerDom = this;
     showInputDialog('Add LED', {
         'forward bias': 3.3,
-        'max current': MAX_CURRENT
+        'max current': MAX_CURRENT,
+        'color': 'yellow'
         }, function(o) {
         const forwardBias = Number(o['forward bias']);
         const elementId = `led-${counter++}`;
         const $ledDom = $('<div>', {
             id: elementId,
             class: `component led fixed-voltage`
-        });
+        }).css('color', o.color);
         const $nameDisplayDom = $('<span>', {
             class: 'name-display'
         }).text(`${forwardBias} V`);
@@ -34,11 +35,12 @@ export function addLED() {
 }
 
 class LED extends Component {
-    constructor(elementId, forwardBias, maxCurrent) {
+    constructor(elementId, forwardBias, maxCurrent, color) {
         super();
         this.elementId = elementId;
         this.forwardBias = Number(forwardBias);
         this.maxCurrent = Number(maxCurrent);
+        this.color = color;
         this.intervalId = setInterval(() => { this.checkOperation() }, 100);
         this.editForwardBiasEvent = new Subject();
         this.editForwardBiasEvent.subscribe((o) => { this.updateDom(o); });
@@ -50,6 +52,10 @@ class LED extends Component {
 
     setMaxCurrent(newMaxCurrent) {
         this.maxCurrent = Number(newMaxCurrent);
+    }
+
+    setColor(newColor) {
+        this.color = newColor;
     }
 
     getResistance() {
@@ -110,13 +116,19 @@ function editVariables() {
     const elementId = $(this).attr("id");
     const currentForwardBias = getIdDataMap().get(elementId).forwardBias;
     const currentMaxCurrent = getIdDataMap().get(elementId).maxCurrent;
+    const currentColor = getIdDataMap().get(elementId).color;
 
     showInputDialog(
         "Edit variables",
-        { 'new forward bias': currentForwardBias, 'new max current': currentMaxCurrent },
+        {
+            'new forward bias': currentForwardBias,
+            'new max current': currentMaxCurrent,
+            'new color': currentColor
+        },
         function (o) {
             getIdDataMap().get(elementId).setForwardBias(o['new forward bias']);
             getIdDataMap().get(elementId).setMaxCurrent(o['new max current']);
+            getIdDataMap().get(elementId).setColor(o['new color']);
         }
     );
 }

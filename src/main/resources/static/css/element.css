@@ -103,10 +103,11 @@
     position: relative;
     --series-connection-flex-grow: 1;
     --series-connection-width: auto;
-    --series-connection-flex-basis: 0;
+    --series-connection-flex-basis: auto;
     width: var(--series-connection-width);
     flex-grow: var(--series-connection-flex-grow);
     flex-basis: var(--series-connection-flex-basis);
+    flex-shrink: 1;
 }
 
 .series-connection-container, .parallel-connection-container {
@@ -131,6 +132,7 @@
     background-color: aqua;
     flex-grow: var(--parallel-connection-flex-grow);
     flex-basis: var(--parallel-connection-flex-basis);
+    flex-shrink: 1;
 }
 
 .parallel-connection-container > .series-connection-container {
