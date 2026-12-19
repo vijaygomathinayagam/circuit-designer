@@ -6,6 +6,7 @@ import { removeComponentContainer } from '../components/component.js';
 import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 import { Connection } from './connection.js';
 import { getCommonMenuItems } from '../components/electronic-element.js';
+import { addRelay } from '../components/relay.js';
 
 const { interval, timer } = rxjs;
 let counter = 1;
@@ -184,6 +185,7 @@ function getMenuItems() {
         'item0': { name: 'add component', items: {
             'resistor': { name: 'resistor', callback: addResistor },
             'led': { name: 'led', callback: addLED },
+            'relay': { name: 'relay', callback: addRelay }
         } },
         'item1': { name: 'show 4 variables', callback: showSeriesConnectionData },
         'item2': { name: 'remove', callback: removeComponentContainer }

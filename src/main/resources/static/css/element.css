@@ -174,3 +174,15 @@
 .circuit-controls > .control > .grid-item:nth-child(4n + 4) {
     background-color: #ffffff;
 }
+
+.relay {
+    --relay-flex-grow: 1;
+    flex-grow: var(--relay-flex-grow);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+
+.relay.spdt {
+    background-image: url('/images/spdt-relay.svg');
+}

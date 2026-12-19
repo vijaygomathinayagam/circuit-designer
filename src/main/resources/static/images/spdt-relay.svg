@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="180"
+     height="180"
+     viewBox="0 0 180 180"
+     fill="none"
+     stroke="black"
+     stroke-width="6"
+     stroke-linecap="square"
+     stroke-linejoin="round">
+
+  <!-- Relay coil -->
+  <path d="
+    M 28 10
+    V 25
+    C 58 25, 58 49, 28 49
+    C 58 49, 58 73, 28 73
+    C 58 73, 58 97, 28 97
+    C 58 97, 58 121, 28 121
+    C 58 121, 58 145, 28 145
+    V 170
+  "/>
+
+  <!-- Magnetic core -->
+  <line x1="68" y1="27" x2="68" y2="155"/>
+
+  <!-- Normally open contact -->
+  <line x1="98" y1="10" x2="98" y2="59"/>
+  <circle cx="98" cy="69" r="10" fill="none"/>
+
+  <!-- Normally closed contact -->
+  <line x1="152" y1="10" x2="152" y2="59"/>
+  <circle cx="152" cy="69" r="10" fill="none"/>
+
+  <!-- Common contact -->
+  <line x1="125" y1="125" x2="125" y2="170"/>
+  <circle cx="125" cy="115" r="10" fill="none"/>
+
+  <!-- Movable switch arm -->
+  <line x1="130" y1="106" x2="147" y2="78"/>
+
+</svg>

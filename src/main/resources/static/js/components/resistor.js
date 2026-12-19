@@ -76,10 +76,6 @@ class Resistor extends Component {
         };
     }
 
-    getVoltage() {
-        return convertPixelToVoltage($(`#${this.elementId}`).width());
-    }
-
     getResistance() {
         // always considering the minimum resistance
         return this.resistance * ((100 - this.tolerance) / 100);

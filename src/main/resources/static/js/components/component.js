@@ -1,5 +1,6 @@
 import { encloseItInParallelConnection } from '../connections/parallel-connection.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
+import { convertPixelToVoltage } from '../data/voltage-pixel-converter.js';
 import { SWITCH_TYPES } from '../enums/switch-types.js';
 import { ElectronicElement } from './electronic-element.js';
 
@@ -71,6 +72,14 @@ export function removeComponentContainer() {
 export class Component extends ElectronicElement {
     constructor() {
         super();   
+    }
+
+    getVoltage() {
+        return convertPixelToVoltage($(`#${this.elementId}`).width());
+    }
+
+    getResistance() {
+        return this.resistance;
     }
 
     isIncluded() {
