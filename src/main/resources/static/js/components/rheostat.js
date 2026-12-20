@@ -1,8 +1,9 @@
-import { Rheostat, getMenuItems } from './resistor.js';
+import { getMenuItems } from './resistor.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { generateMenu } from '../utils/context-menu.js';
 import { addControlForRheostat } from '../control/circuit-controls.js';
 import { removeRheostat } from './component.js';
+import { Rheostat } from '../model/rheostat.js';
 
 let counter = 1;
 

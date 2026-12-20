@@ -11,3 +11,11 @@ remove unwanted $ wrapping
 clean unused parallel connection(empty or has empty series connections) if its width is 0
 spdt switch for parallel connection with two series connections
 include all circuits in test
+optimise parallel connection context menu generation
+relay remove
+fix relay circuit voltage issue
+instead of showing alert message, remove context menu in add connection in voltage source when adding multiple connections
+toast messages for removing switches
+removing series connection which has relay connection
+disconnect menu
+adding series connection to parallel connection which relay connection

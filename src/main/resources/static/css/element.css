@@ -92,7 +92,25 @@
     background-size: contain;
     flex-grow: 0;
     flex-basis: var(--led-flex-basis);
+}
+.led.white {
+    background-color: rgb(255, 255, 255, var(--led-brightness)) !important;
+}
+
+.led.yellow {
     background-color: rgb(255, 255, 0, var(--led-brightness)) !important;
+}
+
+.led.blue {
+    background-color: rgb(0, 0, 255, var(--led-brightness)) !important;
+}
+
+.led.green {
+    background-color: rgb(0, 255, 0, var(--led-brightness)) !important;
+}
+
+.led.red {
+    background-color: rgb(255, 0, 0, var(--led-brightness)) !important;
 }
 
 .led > .name-display {
@@ -103,10 +121,11 @@
     position: relative;
     --series-connection-flex-grow: 1;
     --series-connection-width: auto;
-    --series-connection-flex-basis: 0;
+    --series-connection-flex-basis: auto;
     width: var(--series-connection-width);
     flex-grow: var(--series-connection-flex-grow);
     flex-basis: var(--series-connection-flex-basis);
+    flex-shrink: 1;
 }
 
 .series-connection-container, .parallel-connection-container {
@@ -121,7 +140,7 @@
 }
 
 .series-connection-container:nth-child(odd) {
-    background-color: antiquewhite;
+    background-color: darkgrey;
 }
 
 .parallel-connection-container {
@@ -131,6 +150,7 @@
     background-color: aqua;
     flex-grow: var(--parallel-connection-flex-grow);
     flex-basis: var(--parallel-connection-flex-basis);
+    flex-shrink: 1;
 }
 
 .parallel-connection-container > .series-connection-container {
@@ -171,4 +191,16 @@
 .circuit-controls > .control > .grid-item:nth-child(4n + 3),
 .circuit-controls > .control > .grid-item:nth-child(4n + 4) {
     background-color: #ffffff;
+}
+
+.relay {
+    --relay-flex-grow: 1;
+    flex-grow: var(--relay-flex-grow);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+
+.relay.spdt {
+    background-image: url('/images/spdt-relay.svg');
 }

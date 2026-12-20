@@ -1,7 +1,6 @@
 import { encloseItInParallelConnection } from '../connections/parallel-connection.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { SWITCH_TYPES } from '../enums/switch-types.js';
-import { ElectronicElement } from './electronic-element.js';
 
 export function removeComponent() {
     const $element = $(this);
@@ -66,18 +65,6 @@ export function removeComponentContainer() {
         removeAddedSwitches.call(this);
     }
     removeComponent.call(this);
-}
-
-export class Component extends ElectronicElement {
-    constructor() {
-        super();   
-    }
-
-    isIncluded() {
-        const componentContainerElementId = $(`#${this.elementId}`)
-            .closest('.component-container').attr('id');
-        return getIdDataMap().get(componentContainerElementId).isIncluded;
-    }
 }
 
 export function getCommonComponentMenuItems() {

@@ -1,13 +1,6 @@
 import { encloseComponentInSPDT_XOR } from "./spdt.js";
 import { encloseComponentInSPST } from "./spst.js";
 
-export class ElectronicElement {
-    constructor() {
-    }
-
-    destroy() {}
-}
-
 export function getCommonMenuItems() {
     return {
         'electronicElementItem1': { name: 'enclose it in a switch', items: {
