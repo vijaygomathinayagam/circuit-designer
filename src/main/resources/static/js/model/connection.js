@@ -1,6 +1,6 @@
-import { ElectronicElement } from "../components/electronic-element.js";
 import { getIdDataMap } from "../data/component-object-manager.js";
 import { SWITCH_TYPES } from "../enums/switch-types.js";
+import { ElectronicElement } from "./electronic-element.js";
 
 export class Connection extends ElectronicElement {
     constructor() {

@@ -5,6 +5,7 @@ import { generateMenu } from '../utils/context-menu.js';
 import { removeComponent, removePotentiometer } from './component.js';
 import { encloseItInParallelConnection } from '../connections/parallel-connection.js';
 import { addControlForPotentiometer } from '../control/circuit-controls.js';
+import { Potentiometer } from '../model/potentiometer.js';
 
 let counter = 1;
 
@@ -20,47 +21,6 @@ export function convertToPotentiometer() {
     getIdDataMap().set(elementId, p);
     addControlForPotentiometer(elementId, this);
     deleteExistingResistor(this);
-}
-
-class Potentiometer {
-    constructor(elementId) {
-        this.elementId = elementId;
-        this.leftResistorId = `${elementId}-left`;
-        this.rightResistorId = `${elementId}-right`;
-    }
-
-    setSplit(percent) {
-        const availableResistance = getIdDataMap().get(this.leftResistorId).resistance
-            + getIdDataMap().get(this.rightResistorId).resistance;
-        getIdDataMap().get(this.leftResistorId)
-            .setResistance(Number((availableResistance * (percent / 100)).toFixed(4)));
-        getIdDataMap().get(this.rightResistorId)
-            .setResistance(Number((availableResistance * ((100 - percent) / 100)).toFixed(4)));
-    }
-
-    setResistance(newResistance) {
-        newResistance = Number(newResistance);
-        const wiperValue = $(`#${this.elementId}-control .wiper`).slider('value');
-        const leftResistance = Number(((wiperValue / 100) * newResistance).toFixed(4));
-        const rightResistance = newResistance - leftResistance;
-        getIdDataMap().get(this.leftResistorId).setResistance(leftResistance);
-        getIdDataMap().get(this.rightResistorId).setResistance(rightResistance);
-    }
-
-    setTolerance(newTolerance) {
-        newTolerance = Number(newTolerance);
-        getIdDataMap().get(this.leftResistorId).setTolerance(newTolerance);
-        getIdDataMap().get(this.rightResistorId).setTolerance(newTolerance);
-    }
-
-    setMaxPowerDissipation(newMaxPowerDissipation) {
-        newMaxPowerDissipation = Number(newMaxPowerDissipation);
-        getIdDataMap().get(this.leftResistorId).setMaxPowerDissipation(newMaxPowerDissipation);
-        getIdDataMap().get(this.rightResistorId).setMaxPowerDissipation(newMaxPowerDissipation);
-    }
-
-    destroy() {
-    }
 }
 
 function deleteExistingResistor(existingResistorElement) {

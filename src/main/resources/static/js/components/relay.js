@@ -1,8 +1,12 @@
 import { getIdDataMap, showFourVariables } from "../data/component-object-manager.js";
 import { generateMenu } from "../utils/context-menu.js";
 import { showInputDialog } from "../utils/pop-up.js";
-import { Component, getCommonComponentMenuItems, removeComponent } from "./component.js";
+import { getCommonComponentMenuItems, removeComponent } from "./component.js";
 import { getCommonMenuItems } from "./electronic-element.js";
+import { Relay } from '../model/relay.js';
+import { emitEventForComponentsChange } from "../observables/component-change.js";
+import { COMPONENT_TYPES } from "../enums/component-types.js";
+import { COMPONENT_ACTIONS } from "../enums/component-actions.js";
 
 let counter = 1;
 
@@ -13,7 +17,7 @@ export function addRelay() {
         resistance: 100,
         'maximum current': 10
     }, function(o) {
-        const elementId = `${getRelayIdPrexix()}${counter++}`;
+        const elementId = `${getRelayIdPrefix()}${counter++}`;
         const $relayDom = $('<div>', {
             id: elementId,
             class: 'relay spdt component variable-voltage-drop'
@@ -28,32 +32,14 @@ export function addRelay() {
         getIdDataMap().set(elementId, r);
         $(containerElement).append($relayDom);
         generateMenu($.extend(getMenuItems(), getCommonMenuItems(), getCommonComponentMenuItems()), `#${elementId}`, true);
+        emitEventForComponentsChange(COMPONENT_TYPES.RELAY, COMPONENT_ACTIONS.CREATE, {
+            name: `Relay ${counter - 1}`
+        })
     });
 }
 
-export function getRelayIdPrexix() {
+export function getRelayIdPrefix() {
     return 'relay-';
-}
-
-class Relay extends Component {
-    constructor(minimumVoltage, resistance, maximumCurrent, elementId) {
-        super();
-        this.minimumVoltage = minimumVoltage;
-        this.resistance = resistance;
-        this.maximumCurrent = maximumCurrent;
-        this.elementId = elementId;
-    }
-
-    getFourVariables() {
-        return {
-            voltage: this.getVoltage(),
-            resistance: this.getResistance(),
-            current: this.getVoltage() / this.getResistance(),
-            power: (this.getVoltage() * this.getVoltage()) / this.getResistance()
-        };
-    }
-
-    destroy() {}
 }
 
 function showRelayData() {

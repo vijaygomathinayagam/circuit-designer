@@ -4,7 +4,7 @@ import { addSeriesConnectionContainer } from '../connections/series-connection.j
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { convertVoltageToPixel } from '../data/voltage-pixel-converter.js';
 import { addParallelConnectionContainer } from '../connections/parallel-connection.js';
-import { ElectronicElement } from './electronic-element.js';
+import { VoltageSource } from '../model/voltage-source.js';
 
 let counter = 1;
 
@@ -43,27 +43,6 @@ function editVoltage() {
             getIdDataMap().get(elementId).setVoltage(o.newVoltage);
         }
     );
-}
-
-class VoltageSource extends ElectronicElement {
-    constructor(voltage, elementId) {
-        super();
-        this.voltage = voltage;
-        this.elementId = elementId;
-    }
-
-    setVoltage(newVoltage) {
-        this.voltage = newVoltage;
-    }
-
-    getFourVariables() {
-        return {
-            voltage: this.voltage,
-            resistance: 0,
-            current: Infinity,
-            power: Infinity
-        };
-    }
 }
 
 function getMenuItems() {

@@ -3,9 +3,10 @@ import { triggerAndSelectMenuItem } from "./util/context-menu-actions.js";
 import { waitUntil } from "./util/dom-util.js";
 import { createLED, getCreatedLEDId } from "./util/led-actions.js";
 import { createParallelConnection, encloseParallelConnectionOnMultipleComponentsCalled, getCreatedParallelConnectionId } from "./util/parallel-connection-actions.js";
-import { createRelay } from "./util/relay-actions.js";
+import { createRelay, getCreatedRelayCounter, getCreatedRelayElementId } from "./util/relay-actions.js";
 import { createResistor } from "./util/resistor-actions.js";
 import { createSeriesConnection, getCreatedSeriesConnectionId } from "./util/series-connection-actions.js";
+import { encloseComponentInSPST } from "./util/spst-actions.js";
 import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } from "./util/voltage-source-actions.js";
 
 describe('Relay tests', function() {
@@ -36,6 +37,7 @@ describe('Relay tests', function() {
         await createSeriesConnection(`#${getCreatedParallelConnectionId(1)}`); // parallel 1 > series 4
         // parallel 1 > series 4 > relay
         await createRelay(`#${getCreatedSeriesConnectionId()}`, 12, 100, 10); // series 4 container
-
+        await encloseComponentInSPST(`#${getCreatedRelayElementId()}`, true);
+        await triggerAndSelectMenuItem(`#${getCreatedParallelConnectionId()}`, 'switch branch with relay', `relay ${getCreatedRelayCounter()}`);
     });
 });

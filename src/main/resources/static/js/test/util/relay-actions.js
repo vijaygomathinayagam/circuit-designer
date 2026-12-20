@@ -1,4 +1,4 @@
-import { getRelayIdPrexix } from "../../components/relay.js";
+import { getRelayIdPrefix } from "../../components/relay.js";
 import { triggerAndSelectMenuItem } from "./context-menu-actions.js";
 import { waitUntil } from "./dom-util.js";
 import { enterValuesAndSave } from './input-popup-actions.js';
@@ -21,5 +21,9 @@ export async function createRelay(containerSelector, minimumVoltage, resistance,
 }
 
 export function getCreatedRelayElementId(prev = 0) {
-    return `${getRelayIdPrexix()}${counter - 1 - prev}`;
+    return `${getRelayIdPrefix()}${counter - 1 - prev}`;
+}
+
+export function getCreatedRelayCounter() {
+    return counter - 1;
 }

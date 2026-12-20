@@ -1,6 +1,7 @@
 import { addControlForSPST } from "../control/circuit-controls.js";
 import { getIdDataMap } from "../data/component-object-manager.js";
 import { SWITCH_TYPES } from "../enums/switch-types.js";
+import { SPST } from "../model/spst.js";
 import { showInputDialog } from "../utils/pop-up.js";
 
 export function encloseComponentInSPST() {
@@ -24,27 +25,4 @@ export function encloseComponentInSPST() {
             actions.selectOffState();
         }
     });
-}
-
-class SPST {
-    constructor(elementId, componentContainerElementId, changeSubject, state) {
-        this.elementId = elementId;
-        this.componentContainerElementId = componentContainerElementId;
-        this.stateChangeSubscription = changeSubject
-            .subscribe((newState) => { this.OnStateChange(newState); });
-        this.state = state;
-    }
-
-    OnStateChange(newState) {
-        this.state = newState;
-        getIdDataMap().get(this.componentContainerElementId).switchStateChanged();
-    }
-
-    isSwitchedOn() {
-        return this.state;
-    }
-
-    destroy() {
-        this.stateChangeSubscription.unsubscribe();
-    }
 }
