@@ -1,3 +1,4 @@
+import { removeComponentContainer } from "../components/component.js";
 import { getIdDataMap } from "../data/component-object-manager.js";
 import { convertPixelToVoltage } from "../data/voltage-pixel-converter.js";
 import { COMPONENT_ACTIONS } from "../enums/component-actions.js";
@@ -111,7 +112,7 @@ export class ParallelConnection extends Connection {
     }
 
     checkIfVoltageClampingOccured() {
-        let clampedWidth = 0;
+        let clampedWidth = Infinity;
         this.isVoltageClamped = false;
         $(`#${this.elementId} > .series-connection-container`).each((index, element) => {
             const childSeriesConnectionContainerId = $(element).attr('id');

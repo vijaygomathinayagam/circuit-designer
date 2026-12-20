@@ -93,9 +93,6 @@ export class SeriesConnection extends Connection {
     }
 
     checkAvailableVoltageForFixedVoltageDrop() {
-        $(`#${this.elementId}`).width(
-            Math.min($(`#${this.elementId}`).width(), $(`#${this.elementId}`).parent().width())
-        );
         if (this.getVoltage() < 0) {
             this.hasVoltageForFixedVoltageDrop = false;
             this.openConnection();
