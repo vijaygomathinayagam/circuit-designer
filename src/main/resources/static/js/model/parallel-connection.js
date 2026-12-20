@@ -2,6 +2,7 @@ import { getIdDataMap } from "../data/component-object-manager.js";
 import { convertPixelToVoltage } from "../data/voltage-pixel-converter.js";
 import { COMPONENT_ACTIONS } from "../enums/component-actions.js";
 import { COMPONENT_TYPES } from "../enums/component-types.js";
+import { SWITCH_TYPES } from "../enums/switch-types.js";
 import { getSubjectForComponentTypeAndAction } from "../observables/component-change.js";
 import { Connection } from "./connection.js";
 
@@ -142,6 +143,22 @@ export class ParallelConnection extends Connection {
 
     changeMenuItemsForTwoSeriesConnection(childrenCount) {
         this.generateMenuItems(this.elementId);
+    }
+
+    addRelay(relayElementId, normallyClosed) {
+        const seriesConnection1Id = $(`#${this.elementId}`).children().eq(0).attr('id');
+        const seriecConnection2Id = $(`#${this.elementId}`).children().eq(1).attr('id');
+        const seriesConnection1Object = getIdDataMap().get(seriesConnection1Id);
+        const seriesConnection2Object = getIdDataMap().get(seriecConnection2Id);
+        const relayObject = getIdDataMap().get(relayElementId);
+        seriesConnection1Object.addSwitch(SWITCH_TYPES.RELAY, relayObject);
+        seriesConnection2Object.addSwitch(SWITCH_TYPES.RELAY, relayObject);
+        getIdDataMap().get(relayElementId).connect(
+            normallyClosed === 'connection 1' ? seriesConnection1Object : seriesConnection2Object,
+            normallyClosed === 'connection 1' ? seriesConnection2Object : seriesConnection1Object
+        );
+        seriesConnection1Object.switchStateChanged();
+        seriesConnection2Object.switchStateChanged();
     }
 
     destroy() {

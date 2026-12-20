@@ -24,9 +24,9 @@ export async function encloseComponentInSPST(componentSelector, state) {
     expect($(`#${getCreatedVoltageSourceId()}-circuit-controls > #${getCreatedSPSTId()}.control`).is(":visible")).toBeTrue();
 }
 
-export async function selectSPSTState(componentSelector, stateToSelect) {
+export async function selectSPSTState(componentSelector, isOn) {
     let selectedRadioElement;
-    if (stateToSelect) {
+    if (isOn) {
         selectedRadioElement = $(`${componentSelector} input[type="radio"][value="on"]`);
     } else {
         selectedRadioElement = $(`${componentSelector} input[type="radio"][value="off"]`);

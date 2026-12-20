@@ -14,3 +14,8 @@ include all circuits in test
 optimise parallel connection context menu generation
 relay remove
 fix relay circuit voltage issue
+instead of showing alert message, remove context menu in add connection in voltage source when adding multiple connections
+toast messages for removing switches
+removing series connection which has relay connection
+disconnect menu
+adding series connection to parallel connection which relay connection

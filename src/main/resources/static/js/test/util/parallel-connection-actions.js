@@ -1,6 +1,8 @@
 import { waitUntil } from './dom-util.js';
 import { triggerAndSelectMenuItem } from './context-menu-actions.js';
 import { incrementCounterForEnclose } from './series-connection-actions.js';
+import { enterValuesAndSave } from './input-popup-actions.js';
+import { getCreatedRelayCounter } from './relay-actions.js';
 
 let counter = 1;
 
@@ -25,4 +27,13 @@ export function encloseParallelConnectionOnSingleComponentCalled() {
 export function encloseParallelConnectionOnMultipleComponentsCalled() {
     counter++;
     incrementCounterForEnclose();
+}
+
+export async function switchParallelConnectionWithRelay(selector, isConnection1NC) {
+    await triggerAndSelectMenuItem(selector, 'switch branch with relay',
+        `relay ${getCreatedRelayCounter()}`);
+    
+    await enterValuesAndSave({
+        normallyclosed: isConnection1NC ? 'connection 1' : 'connection 2'
+    });
 }

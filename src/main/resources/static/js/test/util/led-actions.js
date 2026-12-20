@@ -20,6 +20,6 @@ export async function createLED(containerSelector, forwardBias, maxCurrent, colo
     console.log(`#${getCreatedLEDId()} created`);
 }
 
-export function getCreatedLEDId() {
-    return `led-${counter - 1}`;
+export function getCreatedLEDId(prev = 0) {
+    return `led-${counter - prev - 1}`;
 }

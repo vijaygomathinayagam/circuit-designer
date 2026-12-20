@@ -20,8 +20,8 @@ export function addLED() {
         const elementId = `led-${counter++}`;
         const $ledDom = $('<div>', {
             id: elementId,
-            class: `component led fixed-voltage`
-        }).css('color', o.color);
+            class: `component led fixed-voltage ${o.color}`
+        });
         const $nameDisplayDom = $('<span>', {
             class: 'name-display'
         }).text(`${forwardBias} V`);

@@ -31,6 +31,14 @@ export class Connection extends ElectronicElement {
                 }
             }
         }
+        if (isConnectionEnabled && this.addedSwitches.has(SWITCH_TYPES.RELAY)) {
+            for (const relayObject of this.addedSwitches.get(SWITCH_TYPES.RELAY)) {
+                if (!relayObject.isSwitchedOn(this)) {
+                    isConnectionEnabled = false;
+                    break;
+                }
+            }
+        }
         if (!isConnectionEnabled) {
             getIdDataMap().get(this.elementId).openConnection();
         } else {

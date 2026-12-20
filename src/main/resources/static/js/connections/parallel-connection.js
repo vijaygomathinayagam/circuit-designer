@@ -6,6 +6,7 @@ import { removeComponentContainer } from '../components/component.js';
 import { getCommonMenuItems } from '../components/electronic-element.js';
 import { ParallelConnection } from '../model/parallel-connection.js';
 import { getRelayIdPrefix } from '../components/relay.js';
+import { showInputDialog } from '../utils/pop-up.js';
 
 let counter = 1;
 
@@ -65,7 +66,16 @@ export function encloseItInParallelConnection() {
     }
 }
 
-function switchBrancWithRelay() {}
+function switchBrancWithRelay(relayElementId) {
+    const containerDom = this;
+    showInputDialog('Switch series connection with relay', {
+        'normally closed': 'connection 1'
+    }, function(o) {
+        const elementId = $(containerDom).attr('id');
+        getIdDataMap().get(elementId).addRelay(relayElementId, o['normally closed']);
+        // remove context menu
+    });
+}
 
 function showParallelConnectionData() {
     showFourVariables($(this).attr("id"));
@@ -104,7 +114,7 @@ function getMenuItemsForTwoSeriesConnections(relays) {
     let menuItemsCounter = 1;
     for (const [relayName, relayElementId] of Object.entries(relays)) {
         relayMenuItems[`relayItem${menuItemsCounter++}`] = { 
-            name: relayName, callback: switchBrancWithRelay
+            name: relayName, callback: function() { switchBrancWithRelay.call(this, relayElementId) }
         }
     }
     return $.extend(getMenuItems(),

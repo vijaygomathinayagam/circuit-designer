@@ -92,7 +92,25 @@
     background-size: contain;
     flex-grow: 0;
     flex-basis: var(--led-flex-basis);
+}
+.led.white {
+    background-color: rgb(255, 255, 255, var(--led-brightness)) !important;
+}
+
+.led.yellow {
     background-color: rgb(255, 255, 0, var(--led-brightness)) !important;
+}
+
+.led.blue {
+    background-color: rgb(0, 0, 255, var(--led-brightness)) !important;
+}
+
+.led.green {
+    background-color: rgb(0, 255, 0, var(--led-brightness)) !important;
+}
+
+.led.red {
+    background-color: rgb(255, 0, 0, var(--led-brightness)) !important;
 }
 
 .led > .name-display {
@@ -122,7 +140,7 @@
 }
 
 .series-connection-container:nth-child(odd) {
-    background-color: antiquewhite;
+    background-color: darkgrey;
 }
 
 .parallel-connection-container {
