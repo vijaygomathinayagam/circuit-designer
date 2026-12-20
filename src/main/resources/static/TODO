@@ -19,3 +19,7 @@ toast messages for removing switches
 removing series connection which has relay connection
 disconnect menu
 adding series connection to parallel connection which relay connection
+fix gittering issue in relay test page, change switch state to reproduce the bug
+replace all timer with controller and introduce configurable time scale
+display unpowered components
+include watch feature
