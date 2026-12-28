@@ -6,17 +6,18 @@ import { removeComponent, removePotentiometer } from './component.js';
 import { encloseItInParallelConnection } from '../connections/parallel-connection.js';
 import { addControlForPotentiometer } from '../control/circuit-controls.js';
 import { Potentiometer } from '../model/potentiometer.js';
+import { COMPONENT_ID_PREFIXES } from '../enums/component-id-prefixes.js';
 
 let counter = 1;
 
 export function convertToPotentiometer() {
     const potentiometerCounter = getAndIncrementCounter();
-    const leftResistorId = `${getPotentiometerIdPrefix()}${potentiometerCounter}-left`
-    const rightResistorId = `${getPotentiometerIdPrefix()}${potentiometerCounter}-right`;
+    const leftResistorId = `${COMPONENT_ID_PREFIXES.POTENTIOMETER}${potentiometerCounter}-left`
+    const rightResistorId = `${COMPONENT_ID_PREFIXES.POTENTIOMETER}${potentiometerCounter}-right`;
 
     createLeftAndRightResistors(this, leftResistorId, rightResistorId);
     
-    const elementId = `${getPotentiometerIdPrefix()}${potentiometerCounter}`;
+    const elementId = `${COMPONENT_ID_PREFIXES.POTENTIOMETER}${potentiometerCounter}`;
     const p = new Potentiometer(elementId);
     getIdDataMap().set(elementId, p);
     addControlForPotentiometer(elementId, this);
@@ -89,8 +90,4 @@ function getMenuItems() {
 function getAndIncrementCounter() {
     counter++;
     return counter - 1;
-}
-
-export function getPotentiometerIdPrefix() {
-    return 'potentiometer-';
 }

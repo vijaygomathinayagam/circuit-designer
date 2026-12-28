@@ -23,3 +23,8 @@ fix gittering issue in relay test page, change switch state to reproduce the bug
 replace all timer with controller and introduce configurable time scale
 display unpowered components
 include watch feature
+edit rheostat
+get component name from component object instead of calculating
+parallel connection check connection
+put id prefix in separate constant file
+series connection opens when rheostat resistance becomes 0 

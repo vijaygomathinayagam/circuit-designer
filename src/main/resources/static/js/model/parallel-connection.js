@@ -4,7 +4,7 @@ import { convertPixelToVoltage } from "../data/voltage-pixel-converter.js";
 import { COMPONENT_ACTIONS } from "../enums/component-actions.js";
 import { COMPONENT_TYPES } from "../enums/component-types.js";
 import { SWITCH_TYPES } from "../enums/switch-types.js";
-import { getSubjectForComponentTypeAndAction } from "../observables/component-change.js";
+import { getObservableForAllModifications, getSubjectForComponentTypeAndAction } from "../observables/component-change.js";
 import { Connection } from "./connection.js";
 
 export class ParallelConnection extends Connection {
@@ -12,14 +12,20 @@ export class ParallelConnection extends Connection {
         super();
         this.elementId = elementId;
         this.generateMenuItems = generateMenuItems;
-        const { interval, map, distinctUntilChanged, merge } = rxjs;
-        this.checkConnectionSubscription = interval(100).subscribe(() => { this.checkConnection(); });
-        this.checkIfVoltageClampingOccuredSubscription = interval(100)
-            .subscribe(() => { this.checkIfVoltageClampingOccured(); });
-        this.checkForUnusedParallelConnectionSubscription = interval(100)
+        const { map, distinctUntilChanged, merge, filter } = rxjs;
+        this.checkConnectionSubscription = getObservableForAllModifications()
+            .subscribe(() => { this.checkConnection(); });
+        this.checkIfVoltageClampingOccuredSubscription = merge(
+            getSubjectForComponentTypeAndAction(COMPONENT_TYPES.SERIES_CONNECTION, COMPONENT_ACTIONS.CLAMPED),
+            getSubjectForComponentTypeAndAction(COMPONENT_TYPES.SERIES_CONNECTION, COMPONENT_ACTIONS.UNCLAMPED)
+        ).subscribe(() => { this.checkIfVoltageClampingOccured(); });
+        this.checkForUnusedParallelConnectionSubscription = getObservableForAllModifications()
+            .pipe(
+                filter(({ componentAction }) => componentAction === COMPONENT_ACTIONS.REMOVE)
+            )
             .subscribe(() => { this.checkForUnusedParallelConnection(); });
         this.changeMenuItemsForTwoSeriesConnectionSubscription = merge(
-                interval(500)
+                getObservableForAllModifications()
                     .pipe(
                         map(i => $(`#${this.elementId}`).children().length),
                         distinctUntilChanged()

@@ -1,5 +1,8 @@
 import { getIdDataMap } from "../data/component-object-manager.js";
 import { convertPixelToVoltage } from "../data/voltage-pixel-converter.js";
+import { COMPONENT_ACTIONS } from "../enums/component-actions.js";
+import { COMPONENT_TYPES } from "../enums/component-types.js";
+import { emitEventForComponentsChange, getObservableForAllModifications } from "../observables/component-change.js";
 import { Connection } from "./connection.js";
 
 export class SeriesConnection extends Connection {
@@ -7,11 +10,10 @@ export class SeriesConnection extends Connection {
         super();
         this.elementId = elementId;
         this.hasVoltageForFixedVoltageDrop = true;
-        const { timer } = rxjs;
-        this.checkAvailableVoltageForFixedVoltageDropSubscription = timer(500, 100)
+        this.checkAvailableVoltageForFixedVoltageDropSubscription = getObservableForAllModifications()
             .subscribe(() => { this.checkAvailableVoltageForFixedVoltageDrop(); });
         this.isVoltageClamped = false;
-        this.checkIfVoltageClampingOccuredSubscription = timer(0, 100)
+        this.checkIfVoltageClampingOccuredSubscription = getObservableForAllModifications()
             .subscribe(() => { this.checkIfVoltageClampingOccured(); });
     }
 
@@ -113,6 +115,7 @@ export class SeriesConnection extends Connection {
             $(`#${this.elementId}`).css('--series-connection-flex-basis', 'auto');
             return;
         }
+        const previoustVoltageClampedState = this.isVoltageClamped;
         this.isVoltageClamped = $(`#${this.elementId} > .variable-voltage-drop`).length === 0;
         if (this.isVoltageClamped) {
             const childrenComponentWidth = $(`#${this.elementId}`).children()
@@ -138,6 +141,17 @@ export class SeriesConnection extends Connection {
             } else { // column container
                 $(`#${this.elementId}`).css('--series-connection-flex-grow', 0);
                 $(`#${this.elementId}`).css('--series-connection-flex-basis', 'auto');
+            }
+        }
+        if (previoustVoltageClampedState !== this.isVoltageClamped) {
+            if (this.isVoltageClamped) {
+                emitEventForComponentsChange(COMPONENT_TYPES.SERIES_CONNECTION, COMPONENT_ACTIONS.CLAMPED, {
+                    id: this.elementId
+                });
+            } else {
+               emitEventForComponentsChange(COMPONENT_TYPES.SERIES_CONNECTION, COMPONENT_ACTIONS.UNCLAMPED, {
+                    id: this.elementId
+                }); 
             }
         }
     }

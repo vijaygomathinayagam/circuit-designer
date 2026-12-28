@@ -18,8 +18,8 @@ import { waitForMilliSeconds, waitUntil } from './util/dom-util.js';
 describe("Parallel connections tests", function () {
 
     beforeEach(async function() {
-        removeVoltageSource();
-        removeCircuitControls();
+        await removeVoltageSource();
+        await removeCircuitControls();
     });
 
     it("should not allow user to add parallel connection inside a battery if a connection already exists",

@@ -4,13 +4,14 @@ import { generateMenu } from '../utils/context-menu.js';
 import { addControlForRheostat } from '../control/circuit-controls.js';
 import { removeRheostat } from './component.js';
 import { Rheostat } from '../model/rheostat.js';
+import { COMPONENT_ID_PREFIXES } from '../enums/component-id-prefixes.js';
 
 let counter = 1;
 
 export function convertToRheostat() {
     const resistorId = $(this).attr('id');
     $(this).addClass('rheostat');
-    const elementId = `${getRheostatElementIdPrefix()}${counter++}`;
+    const elementId = `${COMPONENT_ID_PREFIXES.RHEOSTAT}${counter++}`;
     const r = new Rheostat(elementId, getIdDataMap().get(resistorId));
     getIdDataMap().get(resistorId).destroy();
     $.contextMenu('destroy', `#${resistorId}`);
@@ -28,8 +29,4 @@ export function convertToRheostat() {
     menuItemsforRheostat['rheostatItem1'] = { name: 'remove', callback: removeRheostat }
     generateMenu(menuItemsforRheostat, `#${elementId}`, true);
     addControlForRheostat(this);
-}
-
-export function getRheostatElementIdPrefix() {
-    return 'rheostat-';
 }

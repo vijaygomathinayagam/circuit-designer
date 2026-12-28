@@ -1,7 +1,7 @@
 import { waitUntil, waitForMilliSeconds } from './util/dom-util.js';
 import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } from './util/voltage-source-actions.js';
 import { createResistor, getCreatedResistanceId } from './util/resistor-actions.js';
-import { triggerAndSelectMenuItem, triggerMenu, getMenuItemInOpenedContextMenu } from './util/context-menu-actions.js';
+import { triggerAndSelectMenuItem, triggerMenu, getMenuItemInOpenedContextMenu, closeContextMenu } from './util/context-menu-actions.js';
 import { createSeriesConnection, getCreatedSeriesConnectionId } from './util/series-connection-actions.js';
 import { incrementRheostatCreationCount, getCreatedRheostatId, getCreatedRheostatControlId } from './util/rheostat-actions.js';
 import {
@@ -14,8 +14,8 @@ import { removeCircuitControls } from './util/circuit-controls.js';
 
 describe("Resistor tests", function () {
     beforeEach(async function() {
-        removeVoltageSource();
-        removeCircuitControls();
+        await removeVoltageSource();
+        await removeCircuitControls();
     });
 
     it("should display 'enclose it in a switch' option", async function() {
@@ -30,7 +30,7 @@ describe("Resistor tests", function () {
         expect(getMenuItemInOpenedContextMenu('enclose it in a switch').is(':visible')).toBeTrue();
     });
 
-    it("resistor should display 'convert to rheostat' option but not rheostat", async function() {
+    it("should display convert options on resistor but not on rheostat", async function() {
         await createVoltageSource(9);
         await createSeriesConnection(`#${getCreatedVoltageSourceId()}`);
         await createResistor(`#${getCreatedSeriesConnectionId()}`, 10000, 5, .25);
@@ -66,7 +66,7 @@ describe("Resistor tests", function () {
         expect($(`#${getCreatedRheostatControlId()}`).is(':visible')).toBeFalse();
     });
 
-    it("resistor should display 'convert to potentiometer' option but not on rheostat or potentiometer",
+    it("should display convert options on resistor but not on potentiometer",
         async function() {
         await createVoltageSource(9);
         await createSeriesConnection(`#${getCreatedVoltageSourceId()}`);
@@ -91,10 +91,12 @@ describe("Resistor tests", function () {
         await waitForMilliSeconds(200);
         expect(getMenuItemInOpenedContextMenu('convert to rheostat').is(":visible")).toBeFalse();
         expect(getMenuItemInOpenedContextMenu('convert to potentiometer').is(":visible")).toBeFalse();
+        await closeContextMenu(`#${getCreatedPotentiometerId()}-left`);
         await triggerMenu(`#${getCreatedPotentiometerId()}-right`);
         await waitForMilliSeconds(200);
         expect(getMenuItemInOpenedContextMenu('convert to rheostat').is(":visible")).toBeFalse();
         expect(getMenuItemInOpenedContextMenu('convert to potentiometer').is(":visible")).toBeFalse();
+        await closeContextMenu(`#${getCreatedPotentiometerId()}-right`);
         // test edit
         await editVariablesForPotentiometer(getCreatedPotentiometerId(), 8000, 5, .25);
         expect($(`#${getCreatedPotentiometerId()}-left > .name-display`).text()).toBe('5600 Ω');
@@ -102,11 +104,14 @@ describe("Resistor tests", function () {
         // test remove
         await triggerAndSelectMenuItem(`#${getCreatedPotentiometerId()}-left`, 'remove');
         // waiting for elements to get removed
-        await waitUntil(() => !$(`#${getCreatedPotentiometerId()}-left`).is(":visible")
-            && !$(`#${getCreatedPotentiometerId()}-right`).is(":visible")
-            && !$(`#${getCreatedPotentiometerId()}`).is(":visible"));
+        await waitUntil(() => !($(`#${getCreatedPotentiometerId()}-left`).is(":visible")
+            && $(`#${getCreatedPotentiometerId()}-right`).is(":visible")
+            && $(`#${getCreatedPotentiometerId()}`).is(":visible")));
         expect($(`#${getCreatedPotentiometerId()}-left`).is(":visible")).toBeFalse();
         expect($(`#${getCreatedPotentiometerId()}-right`).is(":visible")).toBeFalse();
         expect($(`#${getCreatedPotentiometerId()}`).is(":visible")).toBeFalse();
+        expect(getIdDataMap().get(getCreatedPotentiometerId())).toBeUndefined();
+        expect(getIdDataMap().get(`${getCreatedPotentiometerId()}-left`)).toBeUndefined();
+        expect(getIdDataMap().get(`${getCreatedPotentiometerId()}-left`)).toBeUndefined();
     });
 });

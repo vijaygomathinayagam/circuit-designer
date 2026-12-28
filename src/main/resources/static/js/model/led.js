@@ -1,4 +1,5 @@
 import { getIdDataMap } from "../data/component-object-manager.js";
+import { getObservableForAllModifications } from "../observables/component-change.js";
 import { Component } from "./component.js";
 
 export class LED extends Component {
@@ -8,7 +9,8 @@ export class LED extends Component {
         this.forwardBias = Number(forwardBias);
         this.maxCurrent = Number(maxCurrent);
         this.color = color;
-        this.intervalId = setInterval(() => { this.checkOperation() }, 100);
+        this.checkOperationSubscription = getObservableForAllModifications()
+            .subscribe(() => { this.checkOperation() });
         const { Subject } = rxjs;
         this.editForwardBiasEvent = new Subject();
         this.editForwardBiasEvent.subscribe((o) => { this.updateDom(o); });
@@ -35,7 +37,7 @@ export class LED extends Component {
     }
 
     getFourVariables() {
-        const parentSeriesConnectionId = $(`#${this.elementId}`).closest(".series-connection-container").attr('id');
+        const parentSeriesConnectionId = $(`#${this.elementId}`).parent().attr('id');
         const current = getIdDataMap().get(parentSeriesConnectionId).getFourVariables().current;
 
         return {
@@ -75,7 +77,7 @@ export class LED extends Component {
     }
 
     destroy() {
-        clearInterval(this.intervalId);
+        this.checkOperationSubscription.unsubscribe();
         this.editForwardBiasEvent.unsubscribe();
     }
 }

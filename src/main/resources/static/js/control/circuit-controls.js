@@ -1,7 +1,9 @@
-import { getPotentiometerIdPrefix } from "../components/potentiometer.js";
-import { getRheostatElementIdPrefix } from "../components/rheostat.js";
 import { getIdDataMap } from "../data/component-object-manager.js";
+import { COMPONENT_ACTIONS } from "../enums/component-actions.js";
+import { COMPONENT_ID_PREFIXES } from "../enums/component-id-prefixes.js";
+import { COMPONENT_TYPES } from "../enums/component-types.js";
 import { SWITCH_TYPES } from "../enums/switch-types.js";
+import { emitEventForComponentsChange } from "../observables/component-change.js";
 
 const componentTypeCounterMap = new Map();
 const { Subject } = rxjs;
@@ -9,8 +11,9 @@ const { Subject } = rxjs;
 export function addControlForSPST(componentElement) {
     const circuitControlsContainerId = addControlsContainerIfNotExists(componentElement);
     const spstCounter = getCounter(SWITCH_TYPES.SPST);
+    const elementId = `${COMPONENT_ID_PREFIXES.SPST_CONTROL}${spstCounter}`;
     const $spstControlElement = $('<div>', {
-        id: `spst-control-${spstCounter}`,
+        id: elementId,
         class: 'control'
     });
     const $labelElement = $('<label>', {
@@ -50,6 +53,9 @@ export function addControlForSPST(componentElement) {
         elementId: `spst-control-${spstCounter}`
     };
     $onRadio.add($offRadio).on('change', function() {
+        emitEventForComponentsChange(COMPONENT_TYPES.SPST, COMPONENT_ACTIONS.SWITCH_STATE_CHANGE, {
+            id: elementId
+        });
         changeSubject.next(actions.getSelectedState())
     });
     return actions;
@@ -58,8 +64,9 @@ export function addControlForSPST(componentElement) {
 export function addControlForSPDT(componentElement) {
     const circuitControlsContainerId = addControlsContainerIfNotExists(componentElement);
     const spdtCounter = getCounter(SWITCH_TYPES.SPDT);
+    const elementId = `${COMPONENT_ID_PREFIXES.SPDT_CONTROL}${spdtCounter}`;
     const $spdtControlElement = $('<div>', {
-        id: `spdt-control-${spdtCounter}`,
+        id: elementId,
         class: 'control'
     });
     const $labelElement = $('<label>', {
@@ -99,6 +106,9 @@ export function addControlForSPDT(componentElement) {
         elementId: `spdt-control-${spdtCounter}`
     };
     $state1Radio.add($state2Radio).on('change', function() {
+        emitEventForComponentsChange(COMPONENT_TYPES.SPDT, COMPONENT_ACTIONS.SWITCH_STATE_CHANGE, {
+            id: elementId
+        });
         changeSubject.next(actions.getSelectedState())
     });
     return actions;
@@ -113,7 +123,7 @@ export function addControlForRheostat(rheostatElement) {
     });
     const $labelElement = $('<label>', {
         class: 'grid-item'
-    }).text(`Rheostat ${rheostatElementId.replace(getRheostatElementIdPrefix(), '')}`);
+    }).text(`Rheostat ${rheostatElementId.replace(COMPONENT_ID_PREFIXES.RHEOSTAT, '')}`);
     const $wiperContainer = $('<div>', {
         class: 'grid-item'
     });
@@ -124,6 +134,10 @@ export function addControlForRheostat(rheostatElement) {
         const availableResistance = getIdDataMap().get(rheostatElementId).availableResistance;
         const tunedResistance = Number(((ui.value / 100) * availableResistance).toFixed(4));
         getIdDataMap().get(rheostatElementId).setResistance(tunedResistance);
+        emitEventForComponentsChange(COMPONENT_TYPES.RHEOSTAT, COMPONENT_ACTIONS.WIPER_CHANGE, {
+            name: `Rheostat ${rheostatElementId.replace(COMPONENT_ID_PREFIXES.RHEOSTAT, '')} control`,
+            newValue: ui.value
+        });
     }
     $wiperContainer.append($wiper);
     $rheostatControlElement.append($labelElement).append($wiperContainer);
@@ -143,7 +157,7 @@ export function addControlForPotentiometer(potentiometerElementId, refElemeentFo
     });
     const $labelElement = $('<label>', {
         class: 'grid-item'
-    }).text(`Potentiometer ${potentiometerElementId.replace(getPotentiometerIdPrefix(), '')}`);
+    }).text(`Potentiometer ${potentiometerElementId.replace(COMPONENT_ID_PREFIXES.POTENTIOMETER, '')}`);
     const $wiperContainer = $('<div>', {
         class: 'grid-item'
     });
@@ -152,6 +166,10 @@ export function addControlForPotentiometer(potentiometerElementId, refElemeentFo
     });
     const onSliderValueChanged = function(event, ui) {
         getIdDataMap().get(potentiometerElementId).setSplit(ui.value);
+        emitEventForComponentsChange(COMPONENT_TYPES.RHEOSTAT, COMPONENT_ACTIONS.WIPER_CHANGE, {
+            name: `Potentiometer ${potentiometerElementId.replace(COMPONENT_ID_PREFIXES.RHEOSTAT, '')} control`,
+            newValue: ui.value
+        });
     }
     $wiperContainer.append($wiper);
     $potentiometerControlElement.append($labelElement).append($wiperContainer);

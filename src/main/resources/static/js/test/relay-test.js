@@ -16,8 +16,8 @@ import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } f
 
 describe('Relay tests', function() {
     beforeEach(async function() {
-        removeVoltageSource();
-        removeCircuitControls();
+        await removeVoltageSource();
+        await removeCircuitControls();
     });
 
     it("should switch between two series connections of a parallel connection", async function() {
@@ -52,8 +52,8 @@ describe('Relay tests', function() {
 
         selectSPSTState(`#${getCreatedSPSTId()}`, false);
         console.log('waiting for relay, blue led to disappear and white led to appear');
-        await waitUntil(() => !$(`#${getCreatedRelayElementId()}`).is(':visible')
-            && !$(`#${getCreatedLEDId()}`).is(':visible')
+        await waitUntil(() => !($(`#${getCreatedRelayElementId()}`).is(':visible')
+            && $(`#${getCreatedLEDId()}`).is(':visible'))
             && $(`#${getCreatedLEDId(1)}`).is(':visible'));
         expect($(`#${getCreatedRelayElementId()}`).is(':visible')).toBeFalse();
         expect($(`#${getCreatedLEDId()}`).is(':visible')).toBeFalse();
