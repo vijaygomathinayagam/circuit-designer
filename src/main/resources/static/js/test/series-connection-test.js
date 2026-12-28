@@ -7,8 +7,8 @@ import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } f
 describe("Series connections tests", function () {
 
     beforeEach(async function() {
-        removeVoltageSource();
-        removeCircuitControls();
+        await removeVoltageSource();
+        await removeCircuitControls();
     });
 
     it("should display 'enclose it in a switch' option", async function() {

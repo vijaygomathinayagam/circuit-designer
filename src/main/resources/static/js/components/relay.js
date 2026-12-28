@@ -7,6 +7,7 @@ import { Relay } from '../model/relay.js';
 import { emitEventForComponentsChange } from "../observables/component-change.js";
 import { COMPONENT_TYPES } from "../enums/component-types.js";
 import { COMPONENT_ACTIONS } from "../enums/component-actions.js";
+import { COMPONENT_ID_PREFIXES } from "../enums/component-id-prefixes.js";
 
 let counter = 1;
 
@@ -17,7 +18,7 @@ export function addRelay() {
         resistance: 100,
         'maximum current': 10
     }, function(o) {
-        const elementId = `${getRelayIdPrefix()}${counter++}`;
+        const elementId = `${COMPONENT_ID_PREFIXES.RELAY}${counter++}`;
         const $relayDom = $('<div>', {
             id: elementId,
             class: 'relay spdt component variable-voltage-drop'
@@ -36,10 +37,6 @@ export function addRelay() {
             name: `Relay ${counter - 1}`
         })
     });
-}
-
-export function getRelayIdPrefix() {
-    return 'relay-';
 }
 
 function showRelayData() {

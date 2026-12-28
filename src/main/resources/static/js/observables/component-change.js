@@ -1,8 +1,10 @@
 import { COMPONENT_ACTIONS } from "../enums/component-actions.js";
 
 const subjectMap = new Map();
-const { Subject } = rxjs;
-const allModifications$ = new Subject();
+const { Subject, asyncScheduler, observeOn } = rxjs;
+const allModifications$ = (new Subject()).pipe(
+    observeOn(asyncScheduler)
+);
 
 export function emitEventForComponentsChange(componentType, componentAction, data) {
     const subjectForComponentTypeAndAction$ = getSubjectForComponentTypeAndAction(componentType, componentAction);
@@ -21,7 +23,9 @@ export function getSubjectForComponentTypeAndAction(componentType, componentActi
         subjectMap.set(componentType, new Map());
     }
     if (!subjectMap.get(componentType).has(componentAction)) {
-        const subjectObject$ = new Subject();
+        const subjectObject$ = (new Subject()).pipe(
+            observeOn(asyncScheduler)
+        );
         subjectMap.get(componentType).set(componentAction, subjectObject$);
     }
     return subjectMap.get(componentType).get(componentAction);

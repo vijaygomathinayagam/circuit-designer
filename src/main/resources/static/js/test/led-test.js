@@ -8,8 +8,8 @@ import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } f
 
 describe("LED tests", function () {
     beforeEach(async function() {
-        removeVoltageSource();
-        removeCircuitControls();
+        await removeVoltageSource();
+        await removeCircuitControls();
     });
 
     it("should display 'enclose it in parallel connection' option", async function() {

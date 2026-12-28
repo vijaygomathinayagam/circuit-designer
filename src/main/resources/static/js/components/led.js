@@ -5,6 +5,10 @@ import { getCommonComponentMenuItems, removeComponent } from './component.js';
 import { convertVoltageToPixel } from '../data/voltage-pixel-converter.js';
 import { getCommonMenuItems } from './electronic-element.js';
 import { LED } from '../model/led.js';
+import { emitEventForComponentsChange } from '../observables/component-change.js';
+import { COMPONENT_ACTIONS } from '../enums/component-actions.js';
+import { COMPONENT_TYPES } from '../enums/component-types.js';
+import { COMPONENT_ID_PREFIXES } from '../enums/component-id-prefixes.js';
 
 let counter = 1;
 const MAX_CURRENT = .02;
@@ -17,7 +21,7 @@ export function addLED() {
         'color': 'yellow'
         }, function(o) {
         const forwardBias = Number(o['forward bias']);
-        const elementId = `led-${counter++}`;
+        const elementId = `${COMPONENT_ID_PREFIXES.LED}${counter++}`;
         const $ledDom = $('<div>', {
             id: elementId,
             class: `component led fixed-voltage ${o.color}`
@@ -31,6 +35,9 @@ export function addLED() {
         getIdDataMap().set(elementId, l);
         $(containerDom).append($ledDom);
         generateMenu($.extend(getMenuItems(), getCommonMenuItems(), getCommonComponentMenuItems()), `#${elementId}`, true);
+        emitEventForComponentsChange(COMPONENT_TYPES.LED, COMPONENT_ACTIONS.CREATE, {
+            name: `LED ${counter - 1}`
+        });
     });
 }
 

@@ -9,8 +9,8 @@ import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } f
 
 describe("Single pole single throw switch tests", function () {
     beforeEach(async function() {
-        removeVoltageSource();
-        removeCircuitControls();
+        await removeVoltageSource();
+        await removeCircuitControls();
     });
 
     it("Should allow user to enclose a LED inside a SPST switch with selectable state", async function() {

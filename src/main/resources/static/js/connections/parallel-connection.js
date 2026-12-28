@@ -5,8 +5,11 @@ import { convertVoltageToPixel } from '../data/voltage-pixel-converter.js';
 import { removeComponentContainer } from '../components/component.js';
 import { getCommonMenuItems } from '../components/electronic-element.js';
 import { ParallelConnection } from '../model/parallel-connection.js';
-import { getRelayIdPrefix } from '../components/relay.js';
 import { showInputDialog } from '../utils/pop-up.js';
+import { emitEventForComponentsChange } from '../observables/component-change.js';
+import { COMPONENT_TYPES } from '../enums/component-types.js';
+import { COMPONENT_ACTIONS } from '../enums/component-actions.js';
+import { COMPONENT_ID_PREFIXES } from '../enums/component-id-prefixes.js';
 
 let counter = 1;
 
@@ -15,7 +18,7 @@ export function addParallelConnectionContainer() {
         alert('Only one connection can be added to voltage source');
         return;
     }
-    const elementId = `parallel-connection-${counter++}`;
+    const elementId = `${COMPONENT_ID_PREFIXES.PARALLEL_CONNECTION}${counter++}`;
     const $parallelConnectionContainer = $('<div>', {
         id: elementId,
         class: `parallel-connection-container component-container`
@@ -24,6 +27,9 @@ export function addParallelConnectionContainer() {
     getIdDataMap().set(elementId, p);
     $(this).append($parallelConnectionContainer);
     generateMenu($.extend(getMenuItems(), getCommonMenuItems()), `#${elementId}`, true);
+    emitEventForComponentsChange(COMPONENT_TYPES.LED, COMPONENT_ACTIONS.CREATE, {
+        name: `Parallel connection ${counter - 1}`
+    });
     return $parallelConnectionContainer;
 }
 
@@ -99,7 +105,7 @@ function generateMenuItems(elementId) {
             .find('.relay')
             .toArray()
             .map(element => $(element).attr('id'))
-            .forEach(relayElementId => { relays[`relay ${relayElementId.replace(getRelayIdPrefix(), '')}`] = relayElementId; });
+            .forEach(relayElementId => { relays[`relay ${relayElementId.replace(COMPONENT_ID_PREFIXES.RELAY, '')}`] = relayElementId; });
         generateMenu($.extend(getMenuItemsForTwoSeriesConnections(relays), getCommonMenuItems()), `#${elementId}`, true);
     } else {
         generateMenu($.extend(getMenuItems(), getCommonMenuItems()), `#${elementId}`, true);

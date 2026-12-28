@@ -9,8 +9,8 @@ import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } f
 
 describe("circuit tests", function () {
     beforeEach(async function() {
-        removeVoltageSource();
-        removeCircuitControls();
+        await removeVoltageSource();
+        await removeCircuitControls();
     });
 
     it('Should make LED glow', async function() {
@@ -36,7 +36,7 @@ describe("circuit tests", function () {
         await tuneRheostatWiper(`#${getCreatedRheostatId()}`, 20);
         const lessBrighterSetting = Number($(`#${getCreatedLEDId()}`).css('--led-brightness'));
 
-        expect(moreBrighterSetting > lessBrighterSetting).toBeTrue();
+        expect(moreBrighterSetting).toBeGreaterThan(lessBrighterSetting);
     });
 
     it('should able to make glow LED with SPDT switches connected in XOR mode', async function() {

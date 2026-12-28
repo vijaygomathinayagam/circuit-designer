@@ -6,6 +6,10 @@ import { convertToRheostat } from './rheostat.js';
 import { convertToPotentiometer } from './potentiometer.js';
 import { getCommonMenuItems } from './electronic-element.js';
 import { Resistor } from '../model/resistor.js';
+import { COMPONENT_TYPES } from '../enums/component-types.js';
+import { COMPONENT_ACTIONS } from '../enums/component-actions.js';
+import { COMPONENT_ID_PREFIXES } from '../enums/component-id-prefixes.js';
+import { emitEventForComponentsChange } from '../observables/component-change.js';
 
 let counter = 1;
 
@@ -36,8 +40,11 @@ export function addResistor() {
         tolerance: DEFAULT_TOLERANCE,
         'max power dissipation': MAX_POWER_DISSIPATION
         }, function(o) {
-        const elementId = `resistor-${counter++}`;
+        const elementId = `${COMPONENT_ID_PREFIXES.RESISTOR}${counter++}`;
         addResistorWithVariables.call(containerDom, elementId, o.resistance, o.tolerance, o['max power dissipation']);
+        emitEventForComponentsChange(COMPONENT_TYPES.LED, COMPONENT_ACTIONS.CREATE, {
+            name: `Resistor ${counter - 1}`
+        });
     });
 }
 

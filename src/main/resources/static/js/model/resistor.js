@@ -1,3 +1,4 @@
+import { getObservableForAllModifications } from "../observables/component-change.js";
 import { Component } from "./component.js";
 
 export class Resistor extends Component {
@@ -7,7 +8,8 @@ export class Resistor extends Component {
         this.maxPowerDissipation = Number(maxPowerDissipation);
         this.tolerance = Number(tolerance);
         this.elementId = elementId;
-        this.intervalId = setInterval(() => { this.checkOperation() }, 1000);
+        this.checkOperationSubscription = getObservableForAllModifications()
+            .subscribe(() => { this.checkOperation() });
         const { Subject } = rxjs;
         this.editResistanceEvent = new Subject();
         this.editResistanceEvent.subscribe((o) => { this.updateDom(o); });
@@ -56,7 +58,7 @@ export class Resistor extends Component {
     }
 
     destroy() {
-        clearInterval(this.intervalId);
+        this.checkOperationSubscription.unsubscribe();
         this.editResistanceEvent.unsubscribe();
     }
 }

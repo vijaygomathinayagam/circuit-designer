@@ -10,8 +10,8 @@ import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } f
 
 describe("Single pole double throw switch tests", function () {
     beforeEach(async function() {
-        removeVoltageSource();
-        removeCircuitControls();
+        await removeVoltageSource();
+        await removeCircuitControls();
     });
 
     it("Should allow user to enclose a LED inside two SPDT switches XNOR mode", async function() {

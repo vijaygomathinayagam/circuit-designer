@@ -1,3 +1,4 @@
+import { getObservableForAllModifications } from "../observables/component-change.js";
 import { Component } from "./component.js";
 
 export class Relay extends Component {
@@ -12,8 +13,8 @@ export class Relay extends Component {
     connect(ncSeriesConnection, noSeriesConnection) {
         this.ncSeriesConnection = ncSeriesConnection;
         this.noSeriesConnection = noSeriesConnection;
-        const { interval, distinctUntilChanged, map } = rxjs;
-        this.checkSwitchStateSubscription = interval(100)
+        const { distinctUntilChanged, map } = rxjs;
+        this.checkSwitchStateSubscription = getObservableForAllModifications()
             .pipe(
                 map(() => this.getSwitchState()),
                 distinctUntilChanged()

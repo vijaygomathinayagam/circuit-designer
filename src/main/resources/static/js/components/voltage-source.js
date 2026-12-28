@@ -5,6 +5,9 @@ import { getIdDataMap } from '../data/component-object-manager.js';
 import { convertVoltageToPixel } from '../data/voltage-pixel-converter.js';
 import { addParallelConnectionContainer } from '../connections/parallel-connection.js';
 import { VoltageSource } from '../model/voltage-source.js';
+import { emitEventForComponentsChange } from '../observables/component-change.js';
+import { COMPONENT_TYPES } from '../enums/component-types.js';
+import { COMPONENT_ACTIONS } from '../enums/component-actions.js';
 
 let counter = 1;
 
@@ -21,6 +24,9 @@ export function addBatteryContainer() {
         getIdDataMap().set(elementId, v);
         $("#root-container").append($batteryContainer);
         generateMenu(getMenuItems(), `#${elementId}`, true);
+        emitEventForComponentsChange(COMPONENT_TYPES.LED, COMPONENT_ACTIONS.CREATE, {
+            name: `Battery ${counter - 1}`
+        });
     });
 }
 
