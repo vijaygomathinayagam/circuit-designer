@@ -131,12 +131,17 @@ export function addControlForRheostat(rheostatElement) {
         class: 'wiper'
     });
     const onSliderValueChanged = function(event, ui) {
+        let wiperValue = ui.value;
+        if (ui.value === 0) {
+            wiperValue = 1;
+            $wiper.slider('value', 1);
+        }
         const availableResistance = getIdDataMap().get(rheostatElementId).availableResistance;
-        const tunedResistance = Number(((ui.value / 100) * availableResistance).toFixed(4));
+        const tunedResistance = Number(((wiperValue / 100) * availableResistance).toFixed(4));
         getIdDataMap().get(rheostatElementId).setResistance(tunedResistance);
         emitEventForComponentsChange(COMPONENT_TYPES.RHEOSTAT, COMPONENT_ACTIONS.WIPER_CHANGE, {
             name: `Rheostat ${rheostatElementId.replace(COMPONENT_ID_PREFIXES.RHEOSTAT, '')} control`,
-            newValue: ui.value
+            newValue: wiperValue
         });
     }
     $wiperContainer.append($wiper);

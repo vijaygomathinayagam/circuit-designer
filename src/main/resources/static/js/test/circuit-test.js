@@ -29,11 +29,11 @@ describe("circuit tests", function () {
         await triggerAndSelectMenuItem(`#${getCreatedResistanceId()}`, 'convert to rheostat');
         incrementRheostatCreationCount();
         await createLED(`#${getCreatedSeriesConnectionId()}`, 3.3, .015);
-        await tuneRheostatWiper(`#${getCreatedRheostatId()}`, 5);
+        await tuneRheostatWiper(`${getCreatedRheostatId()}`, 5);
 
         const moreBrighterSetting = Number($(`#${getCreatedLEDId()}`).css('--led-brightness'));
 
-        await tuneRheostatWiper(`#${getCreatedRheostatId()}`, 20);
+        await tuneRheostatWiper(`${getCreatedRheostatId()}`, 20);
         const lessBrighterSetting = Number($(`#${getCreatedLEDId()}`).css('--led-brightness'));
 
         expect(moreBrighterSetting).toBeGreaterThan(lessBrighterSetting);

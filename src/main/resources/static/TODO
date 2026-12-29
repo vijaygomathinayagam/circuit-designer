@@ -1,5 +1,4 @@
 circuit efficiency
-universal change subject and listener
 potentiometer, enclosing the right, variables shows incorrectly
 on update, create or delete inside a parallel should update the parent parallel connection
 adjust potentiometer wiper width whenever two elements or its surroundings changes
@@ -25,6 +24,8 @@ display unpowered components
 include watch feature
 edit rheostat
 get component name from component object instead of calculating
-parallel connection check connection
-put id prefix in separate constant file
-series connection opens when rheostat resistance becomes 0 
+parallel connection check connection method
+series connection opens when rheostat resistance becomes 0
+remove waitForMilliSeconds everywhere
+add window or debounce to observable and emit notifications in controlled manner, atmost 1 per 1ms
+series connection flex grow is different from component(resistor) flex grow, use same for both
