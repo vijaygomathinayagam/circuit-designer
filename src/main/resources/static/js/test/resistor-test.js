@@ -3,7 +3,7 @@ import { createVoltageSource, getCreatedVoltageSourceId, removeVoltageSource } f
 import { createResistor, getCreatedResistanceId } from './util/resistor-actions.js';
 import { triggerAndSelectMenuItem, triggerMenu, getMenuItemInOpenedContextMenu, closeContextMenu } from './util/context-menu-actions.js';
 import { createSeriesConnection, getCreatedSeriesConnectionId } from './util/series-connection-actions.js';
-import { incrementRheostatCreationCount, getCreatedRheostatId, getCreatedRheostatControlId } from './util/rheostat-actions.js';
+import { getCreatedRheostatId, getCreatedRheostatControlId, convertResistorToRheostat, tuneRheostatWiper } from './util/rheostat-actions.js';
 import {
     incrementPotentiometerCreationCount,
     getCreatedPotentiometerId,
@@ -34,23 +34,16 @@ describe("Resistor tests", function () {
         await createVoltageSource(9);
         await createSeriesConnection(`#${getCreatedVoltageSourceId()}`);
         await createResistor(`#${getCreatedSeriesConnectionId()}`, 10000, 5, .25);
-        await triggerAndSelectMenuItem(`#${getCreatedResistanceId()}`, 'convert to rheostat');
-        incrementRheostatCreationCount();
-        // wait until rheostat appears
-        console.log('waiting for rheostat to appear');
-        await waitUntil(() => $(`#${getCreatedRheostatId()}`).is(":visible"));
-        expect($(`#${getCreatedRheostatId()}`).is(":visible")).toBeTrue();
-        // wait until control for rheostat appears
-        console.log('waiting for rheostat control to appear');
-        await waitUntil(() => $(`#${getCreatedRheostatControlId()}`).is(":visible"));
-        expect($(`#${getCreatedRheostatControlId()}`).is(":visible")).toBeTrue();
+        await convertResistorToRheostat(getCreatedResistanceId());
         // object for rheostat created
         expect(getIdDataMap().get(getCreatedRheostatId())).toBeDefined();
         // check initial value, it should be 100%
         expect($(`#${getCreatedRheostatControlId()} .wiper`).slider('value')).toBe(100);
         expect($(`#${getCreatedRheostatId()} > .name-display`).text()).toBe('10000 Ω');
         // rheostat wiper can be tuned
-        $(`#${getCreatedRheostatControlId()} .wiper`).slider('value', 70);
+        await tuneRheostatWiper(getCreatedRheostatId(), 70);
+        console.log('waiting for text display to update');
+        await waitUntil(() => $(`#${getCreatedRheostatId()} > .name-display`).text() === '7000 Ω');
         expect($(`#${getCreatedRheostatId()} > .name-display`).text()).toBe('7000 Ω');
         // convert to rheostat, convert to potentiometer not shown
         await triggerMenu(`#${getCreatedRheostatId()}`);
@@ -113,5 +106,16 @@ describe("Resistor tests", function () {
         expect(getIdDataMap().get(getCreatedPotentiometerId())).toBeUndefined();
         expect(getIdDataMap().get(`${getCreatedPotentiometerId()}-left`)).toBeUndefined();
         expect(getIdDataMap().get(`${getCreatedPotentiometerId()}-left`)).toBeUndefined();
+    });
+
+    it("rheostat wiper minimum value is 1", async function() {
+        await createVoltageSource(9);
+        await createSeriesConnection(`#${getCreatedVoltageSourceId()}`);
+        await createResistor(`#${getCreatedSeriesConnectionId()}`, 1000, 5, .25);
+        await convertResistorToRheostat(getCreatedResistanceId());
+        await tuneRheostatWiper(getCreatedRheostatId(), 0);
+        console.log('waiting for rheostat wiper control to autoset to 1');
+        await waitUntil(() => $(`#${getCreatedRheostatControlId()} .wiper`).slider('value') === 1);
+        expect($(`#${getCreatedRheostatControlId()} .wiper`).slider('value')).toBe(1);
     });
 });
