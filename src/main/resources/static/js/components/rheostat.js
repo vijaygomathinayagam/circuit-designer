@@ -24,9 +24,18 @@ export function convertToRheostat() {
                 || value.name == 'remove') {
             continue;
         }
+        if (value.name === 'edit variables') {
+            value.callback = getEditVariablesFunction(value.callback);
+        }
         menuItemsforRheostat[key] = value;
     }
     menuItemsforRheostat['rheostatItem1'] = { name: 'remove', callback: removeRheostat }
     generateMenu(menuItemsforRheostat, `#${elementId}`, true);
     addControlForRheostat(this);
+}
+
+function getEditVariablesFunction(resistorEditVariablesFunction) {
+    return function() {
+        resistorEditVariablesFunction.call(this, true);
+    };
 }

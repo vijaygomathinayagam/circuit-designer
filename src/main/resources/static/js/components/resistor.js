@@ -48,9 +48,10 @@ export function addResistor() {
     });
 }
 
-function editVariables() {
+function editVariables(isRheostat = false) {
     const elementId = $(this).attr("id");
-    const currentResistance = getIdDataMap().get(elementId).resistance;
+    const currentResistance = 
+        isRheostat ? getIdDataMap().get(elementId).availableResistance : getIdDataMap().get(elementId).resistance;
     const currentTolerance = getIdDataMap().get(elementId).tolerance;
     const currentMaxPowerDissipation = getIdDataMap().get(elementId).maxPowerDissipation;
 

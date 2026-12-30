@@ -9,13 +9,13 @@ export class Potentiometer extends Component {
         this.rightResistorId = `${elementId}-right`;
     }
 
-    setSplit(percent) {
+    setSplit(wiperValue) {
         const availableResistance = getIdDataMap().get(this.leftResistorId).resistance
             + getIdDataMap().get(this.rightResistorId).resistance;
         getIdDataMap().get(this.leftResistorId)
-            .setResistance(Number((availableResistance * (percent / 100)).toFixed(4)));
+            .setResistance(Number((availableResistance * (wiperValue / 100)).toFixed(4)));
         getIdDataMap().get(this.rightResistorId)
-            .setResistance(Number((availableResistance * ((100 - percent) / 100)).toFixed(4)));
+            .setResistance(Number((availableResistance * ((100 - wiperValue) / 100)).toFixed(4)));
     }
 
     setResistance(newResistance) {
