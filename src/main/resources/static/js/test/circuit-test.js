@@ -1,5 +1,6 @@
 import { removeCircuitControls } from "./util/circuit-controls.js";
 import { triggerAndSelectMenuItem } from "./util/context-menu-actions.js";
+import { waitUntil } from "./util/dom-util.js";
 import { createLED, getCreatedLEDId } from "./util/led-actions.js";
 import { createResistor, getCreatedResistanceId } from "./util/resistor-actions.js";
 import { getCreatedRheostatId, incrementRheostatCreationCount, tuneRheostatWiper } from "./util/rheostat-actions.js";
@@ -34,8 +35,10 @@ describe("circuit tests", function () {
         const moreBrighterSetting = Number($(`#${getCreatedLEDId()}`).css('--led-brightness'));
 
         await tuneRheostatWiper(`${getCreatedRheostatId()}`, 20);
-        const lessBrighterSetting = Number($(`#${getCreatedLEDId()}`).css('--led-brightness'));
+        console.log('waiting for led brightness to get reduced');
+        await waitUntil(() => Number($(`#${getCreatedLEDId()}`).css('--led-brightness')) < moreBrighterSetting);
 
+        const lessBrighterSetting = Number($(`#${getCreatedLEDId()}`).css('--led-brightness'));
         expect(moreBrighterSetting).toBeGreaterThan(lessBrighterSetting);
     });
 

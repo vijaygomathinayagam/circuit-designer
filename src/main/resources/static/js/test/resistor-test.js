@@ -11,6 +11,7 @@ import {
     getCreatedPotentiometerControlId} from './util/potentiometer-actions.js';
 import { getIdDataMap } from '../data/component-object-manager.js';
 import { removeCircuitControls } from './util/circuit-controls.js';
+import { cancelAndClosePopup, enterValuesAndSave } from './util/input-popup-actions.js';
 
 describe("Resistor tests", function () {
     beforeEach(async function() {
@@ -117,5 +118,29 @@ describe("Resistor tests", function () {
         console.log('waiting for rheostat wiper control to autoset to 1');
         await waitUntil(() => $(`#${getCreatedRheostatControlId()} .wiper`).slider('value') === 1);
         expect($(`#${getCreatedRheostatControlId()} .wiper`).slider('value')).toBe(1);
+    });
+
+    it("should display rheostat available resistance in edit instead of set value", async function() {
+        await createVoltageSource(9);
+        await createSeriesConnection(`#${getCreatedVoltageSourceId()}`);
+        await createResistor(`#${getCreatedSeriesConnectionId()}`, 1000, 5, .25);
+        await convertResistorToRheostat(getCreatedResistanceId());
+        await tuneRheostatWiper(getCreatedRheostatId(), 20);
+        await triggerAndSelectMenuItem(`#${getCreatedRheostatId()}`, 'edit variables');
+        const variable = 'newresistance';
+        console.log(`wait until popup with input field with name="${variable}" attribute appears`);
+        await waitUntil(() => $(`input[name="${variable}"]`).is(':visible'));
+        expect(Number($(`input[name="${variable}"]`).val())).toBe(1000);
+        await cancelAndClosePopup();
+
+        await triggerAndSelectMenuItem(`#${getCreatedRheostatId()}`, 'edit variables');
+        await enterValuesAndSave({
+            'newresistance': 500,
+            'newtolerance': 5,
+            'newmaxpowerdissipation': .25
+        });
+        expect($(`#${getCreatedRheostatId()} > .name-display`).text()).toBe('100 Ω');
+        expect(getIdDataMap().get(getCreatedRheostatId()).resistance).toBe(100);
+        expect(getIdDataMap().get(getCreatedRheostatId()).availableResistance).toBe(500);
     });
 });

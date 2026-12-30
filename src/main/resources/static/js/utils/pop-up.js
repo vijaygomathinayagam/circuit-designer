@@ -11,11 +11,14 @@ export function showInputDialog(title, variablesWithInitialValues, onSave) {
         class: 'input-container'
     }).css({ marginBottom: '20px' });
     for (const [variable, initialValue] of Object.entries(variablesWithInitialValues)) {
-        const $label = $('<label>').text(variable);
+        const $label = $('<label>', {
+            for: `input-container-${variable.replaceAll(" ", "")}`
+        }).text(variable);
         const $input = $("<input>", {
             type: "text",
             value: initialValue,
-            name: variable.replaceAll(" ", "")
+            name: variable.replaceAll(" ", ""),
+            id: `input-container-${variable.replaceAll(" ", "")}`
         }).css({
             width: "100%",
         });
@@ -94,7 +97,9 @@ function getOverlay() {
 }
 
 function getPopup() {
-    return $("<div>").css({
+    return $("<div>", {
+        class: 'popup-container'
+    }).css({
        position: "fixed",
        top: "50%",
        left: "50%",

@@ -136,9 +136,7 @@ export function addControlForRheostat(rheostatElement) {
             wiperValue = 1;
             $wiper.slider('value', 1);
         }
-        const availableResistance = getIdDataMap().get(rheostatElementId).availableResistance;
-        const tunedResistance = Number(((wiperValue / 100) * availableResistance).toFixed(4));
-        getIdDataMap().get(rheostatElementId).setResistance(tunedResistance);
+        getIdDataMap().get(rheostatElementId).setWiperValue(wiperValue);
         emitEventForComponentsChange(COMPONENT_TYPES.RHEOSTAT, COMPONENT_ACTIONS.WIPER_CHANGE, {
             name: `Rheostat ${rheostatElementId.replace(COMPONENT_ID_PREFIXES.RHEOSTAT, '')} control`,
             newValue: wiperValue
