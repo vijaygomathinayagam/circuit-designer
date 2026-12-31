@@ -33,3 +33,5 @@ change clamp to limiting or clipping
 change to small case for text(eg: button, label, console log in tests) everywhere, be consistent
 provide for attribute for all label
 tolerance is not handled in rheostat, consider removing tolerance everywhere
+convert this to static website project
+use more precise number in calculation, using rounding only when displaying the result
